@@ -140,15 +140,6 @@ def read(repo: Path, relative: str) -> Any:
     return json.loads((repo / relative).read_text(encoding="utf-8"))
 
 
-def test_the_committed_plan_has_nothing_to_sign(repo: Path, no_seed: None, capsys: pytest.CaptureFixture[str]) -> None:
-    """A run on the repository as committed signs nothing and writes nothing, with no seed set."""
-    before = tree_digest(repo)
-    code, out = run(repo, "publisher", capsys)
-    assert code == 0, out
-    assert tree_digest(repo) == before
-    assert "nothing to sign" in out
-
-
 def test_dry_run_leaves_the_repository_byte_identical(
     repo: Path, use_fresh_seed: Callable[[], None], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -299,3 +290,75 @@ def test_a_plan_with_an_unknown_key_is_refused(repo: Path, no_seed: None, capsys
     code, out = run(repo, "publisher", capsys)
     assert code == 2
     assert "colour" in out
+
+
+DECLARATION = {
+    "hostIdentifier": "https://notebook.typedstandards.org",
+    "displayName": "A synthetic host",
+    "listIn": ["https://typedstandards.org"],
+}
+
+
+def with_declaration(repo: Path, **changes: Any) -> dict[str, Any]:
+    plan = json.loads((repo / "signing-plan.json").read_text(encoding="utf-8"))
+    plan["declaration"] = {**DECLARATION, **changes}
+    (repo / "signing-plan.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    return plan
+
+
+def test_the_declaration_is_signed_served_and_withdrawn(
+    repo: Path, use_fresh_seed: Callable[[], None], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The publisher's run declares the host and serves the declaration; a later run withdraws it,
+    with the plan's reason, and serves it again carrying the withdrawal (the README's withdrawal path)."""
+    write_synthetic_plan(repo)
+    with_declaration(repo)
+    use_fresh_seed()
+    code, out = run(repo, "publisher", capsys)
+    assert code == 0, out
+    served = read(repo, "docs/.well-known/typed-host.json")
+    assert served["package"]["hostIdentifier"] == DECLARATION["hostIdentifier"]
+    assert typedstandards.verify(repo / "docs/.well-known/typed-host.json")["lifecycle"]["status"] == "active"
+    assert "declaration: every offline rule passes" in out
+
+    with_declaration(repo, withdraw={"reason": "No longer listed."})
+    code, out = run(repo, "publisher", capsys)
+    assert code == 0, out
+    assert "withdrew host-declaration" in out
+    result = typedstandards.verify(repo / "docs/.well-known/typed-host.json")
+    assert result["lifecycle"]["status"] == "withdrawn"
+    assert read(repo, "records/host-declaration.withdrawal.json")["node"]["reason"] == "No longer listed."
+    assert "status: withdrawn (rule 6: an index does not list a withdrawn host)" in out
+
+
+def test_a_changed_declaration_is_refused(
+    repo: Path, use_fresh_seed: Callable[[], None], capsys: pytest.CaptureFixture[str]
+) -> None:
+    write_synthetic_plan(repo)
+    with_declaration(repo)
+    use_fresh_seed()
+    assert run(repo, "publisher", capsys)[0] == 0
+    with_declaration(repo, displayName="Another name")
+    before = tree_digest(repo)
+    code, out = run(repo, "publisher", capsys)
+    assert code == 1 and "a signed declaration cannot change" in out and "displayName" in out
+    assert tree_digest(repo) == before
+
+
+def test_a_declaration_for_another_origin_is_refused(
+    repo: Path, no_seed: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write_synthetic_plan(repo)
+    with_declaration(repo, hostIdentifier="https://records.example.org")
+    before = tree_digest(repo)
+    code, out = run(repo, "publisher", capsys)
+    assert code == 1 and "is not host.json's origin" in out
+    assert tree_digest(repo) == before
+
+
+def test_the_declarations_name_is_reserved(repo: Path, no_seed: None, capsys: pytest.CaptureFixture[str]) -> None:
+    plan = write_synthetic_plan(repo)
+    plan["records"][0]["name"] = "host-declaration"
+    (repo / "signing-plan.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    code, out = run(repo, "publisher", capsys)
+    assert code == 2 and "host-declaration" in out

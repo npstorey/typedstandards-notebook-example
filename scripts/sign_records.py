@@ -8,10 +8,14 @@
 Modes:
 
 - ``publisher`` signs every plan record that has no signed file yet, withdraws every record the
-  plan withdraws that has no withdrawal yet, then signs the restatements; then it writes
-  host.json's records from the plan, removes served bundles the plan no longer lists, rebuilds
-  docs/, sets host-policy.json's signer to the records' one signer, runs ``typedstandards-host
-  check`` and ``verify`` (whose output becomes verify-output.txt) and ``node display.mjs``.
+  plan withdraws that has no withdrawal yet, then signs the restatements, then the host's
+  declaration (``typedstandards.declare``) if the plan has one and it is not signed yet, and its
+  withdrawal if the plan withdraws it; then it writes host.json's records from the plan, removes
+  served bundles the plan no longer lists, serves the declaration at
+  docs/.well-known/typed-host.json, rebuilds docs/, sets host-policy.json's signer to the records'
+  one signer, runs ``typedstandards-host check`` and ``verify`` (whose output becomes
+  verify-output.txt), ``node display.mjs``, and verifies the declaration and reads the publisher
+  index's offline listing rules over it (scripts/verify_bundles.py's ``check_declaration``).
 - ``corroborator`` signs every plan corroboration that is not served yet, under a second key,
   serves each at docs/attestations/<name>.json with the CLI's stderr kept beside it, writes its
   nodeId into the target's host.json extensions, and rebuilds and checks as above.
@@ -44,6 +48,7 @@ from pathlib import Path
 from typing import Any
 
 import typedstandards
+from verify_bundles import DECLARATION_SERVED, REGISTRY_PATH, check_declaration
 
 ROOT = Path(__file__).resolve().parent.parent
 PLAN = "signing-plan.json"
@@ -51,7 +56,9 @@ PLAN = "signing-plan.json"
 #: The reverse-DNS extensions key under which each package signs its role (this host's domain,
 #: notebook.typedstandards.org, reversed).
 EXTENSION_KEY = "org.typedstandards.notebook"
-ROLES = ("analysis", "dashboard-source", "graph-file", "retrieval", "claim", "note")
+ROLES = ("analysis", "dashboard-source", "graph-file", "retrieval", "claim")
+#: The name under records/ of the host's declaration, which no plan record may take.
+DECLARATION = "host-declaration"
 #: G0 D8: a file of 10 MiB or less is signed inline; a larger one is signed as a manifest.
 MAX_INLINE_BYTES = 10 * 1024 * 1024
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -62,7 +69,7 @@ SKIP = frozenset({".git", "node_modules", ".venv", "__pycache__", ".pytest_cache
 
 TOP_KEYS = (
     {"producerProfile", "captureMethod", "publisher", "corroborator", "records", "corroborations"},
-    {"$comment"},
+    {"$comment", "declaration"},
 )
 SIGNER_KEYS = ({"bindingTier", "displayName"}, {"identifier"})
 RECORD_KEYS = (
@@ -71,6 +78,13 @@ RECORD_KEYS = (
 )
 WITHDRAW_KEYS = ({"reason"}, set())
 CORROBORATION_KEYS = ({"name", "target", "scope"}, {"$comment", "reasoning"})
+DECLARATION_KEYS = (
+    {"hostIdentifier", "displayName", "listIn"},
+    {"$comment", "recordsList", "claimTypesServed", "withdraw"},
+)
+#: The declaration's fields as signed: what declare reads from the plan, and what a signed
+#: declaration must still equal.
+DECLARED_FIELDS = ("hostIdentifier", "displayName", "listIn", "recordsList", "claimTypesServed")
 
 
 class PlanError(Exception):
@@ -154,6 +168,8 @@ def load_plan(root: Path) -> dict[str, Any]:
         where = f"{PLAN}: records[{i}]"
         _keys(record, RECORD_KEYS, where)
         name = _string(record["name"], f"{where}.name")
+        if name == DECLARATION:
+            raise PlanError(f"{where}.name {name!r} is the host declaration's name under records/")
         if not NAME.match(name) or name in names:
             raise PlanError(f"{where}.name {name!r} must be unique, lowercase letters, digits and '-'")
         names.add(name)
@@ -186,6 +202,22 @@ def load_plan(root: Path) -> dict[str, Any]:
         if corroboration["target"] not in names:
             raise PlanError(f"{where}.target {corroboration['target']!r} is not a record in the plan")
         _string(corroboration["scope"], f"{where}.scope")
+    if "declaration" in plan:
+        where = f"{PLAN}: declaration"
+        declaration = _keys(plan["declaration"], DECLARATION_KEYS, where)
+        for key in ("hostIdentifier", "displayName"):
+            _string(declaration[key], f"{where}.{key}")
+        for key in ("listIn", "claimTypesServed"):
+            if key in declaration and (
+                not isinstance(declaration[key], list) or not all(isinstance(v, str) and v for v in declaration[key])
+            ):
+                raise PlanError(f"{where}.{key} must be a list of non-empty strings")
+        if "recordsList" in declaration:
+            _string(declaration["recordsList"], f"{where}.recordsList")
+        if "withdraw" in declaration:
+            _string(
+                _keys(declaration["withdraw"], WITHDRAW_KEYS, f"{where}.withdraw")["reason"], f"{where}.withdraw.reason"
+            )
     return plan
 
 
@@ -268,6 +300,7 @@ def check_state(work: Path, plan: dict[str, Any], mode: str) -> None:
             )
         if predecessor and not signed.is_file() and "withdraw" in record:
             raise Refusal(f"record {name}: sign a restatement in one run and withdraw it in a later one")
+    check_declaration_state(work, plan)
     if mode == "corroborator":
         waiting = [n for n in records if not (work / signed_path(n)).is_file()]
         waiting += [
@@ -275,8 +308,45 @@ def check_state(work: Path, plan: dict[str, Any], mode: str) -> None:
             for n, r in records.items()
             if "withdraw" in r and not (work / withdrawal_path(n)).is_file()
         ]
+        declaration = plan.get("declaration")
+        if declaration is not None and not (work / signed_path(DECLARATION)).is_file():
+            waiting.append("the host's declaration")
+        if (
+            declaration is not None
+            and "withdraw" in declaration
+            and not (work / withdrawal_path(DECLARATION)).is_file()
+        ):
+            waiting.append("the declaration's withdrawal")
         if waiting:
             raise Refusal(f"run the publisher mode first; not signed yet: {', '.join(waiting)}")
+
+
+def check_declaration_state(work: Path, plan: dict[str, Any]) -> None:
+    """Refuse a declaration for another origin, a signed declaration the plan no longer matches or
+    no longer has, and a dropped withdrawal of it."""
+    declaration = plan.get("declaration")
+    signed = work / signed_path(DECLARATION)
+    if declaration is None:
+        if signed.is_file():
+            raise Refusal(f"{signed_path(DECLARATION)} is signed and served, and the plan has no declaration")
+        return
+    origin = read_json(work / "host.json")["origin"]
+    if declaration["hostIdentifier"] != origin:
+        raise Refusal(
+            f"the declaration's hostIdentifier {declaration['hostIdentifier']} is not host.json's origin {origin}"
+        )
+    if signed.is_file():
+        package = read_json(signed)["package"]
+        changed = [key for key in DECLARED_FIELDS if declaration.get(key) != package.get(key)]
+        if changed:
+            raise Refusal(
+                f"the plan's declaration differs from the signed one in {', '.join(changed)}; a signed declaration "
+                "cannot change: withdraw it, and sign a new one under a new plan"
+            )
+    if (work / withdrawal_path(DECLARATION)).is_file() and "withdraw" not in declaration:
+        raise Refusal(
+            f"the declaration is withdrawn ({withdrawal_path(DECLARATION)}), and the plan no longer withdraws it"
+        )
 
 
 def envelope_input(plan: dict[str, Any], record: dict[str, Any], work: Path) -> dict[str, Any]:
@@ -344,6 +414,45 @@ def withdraw_record(work: Path, record: dict[str, Any]) -> str:
     write_json(work / withdrawal_path(name), node)
     print(f"withdrew {name}: nodeId {node['nodeId']}; reason: {record['withdraw']['reason']}")
     return node["node"]["signer"]["identifier"]
+
+
+def trust_registry_url(work: Path) -> str:
+    """Where host-core serves the key registry: host.json's origin, at REGISTRY_PATH."""
+    return f"{read_json(work / 'host.json')['origin']}/{REGISTRY_PATH}"
+
+
+def sign_declaration(work: Path, plan: dict[str, Any]) -> str:
+    declaration = plan["declaration"]
+    value: dict[str, Any] = {key: declaration[key] for key in DECLARED_FIELDS if key in declaration}
+    value["signer"] = dict(plan["publisher"])
+    write_json(work / input_path(DECLARATION), value)
+    signed = typedstandards.declare(work / input_path(DECLARATION))
+    write_json(work / signed_path(DECLARATION), signed)
+    print(
+        f"declared {declaration['hostIdentifier']} (content/host/v1, listIn {', '.join(declaration['listIn'])}): "
+        f"envelope hash {signed['envelopeHash']}"
+    )
+    return signed["package"]["signer"]["identifier"]
+
+
+def serve_declaration(work: Path) -> None:
+    """docs/.well-known/typed-host.json: the declaration's commitment view, naming the registry
+    host-core serves on this origin and carrying its withdrawal, if any. No declaration signed, no
+    file served."""
+    signed = work / signed_path(DECLARATION)
+    served = work / DECLARATION_SERVED
+    if not signed.is_file():
+        if served.exists():
+            served.unlink()
+        return
+    withdrawal = work / withdrawal_path(DECLARATION)
+    view = typedstandards.view(
+        signed,
+        visibility=read_json(work / "host.json")["visibility"],
+        attestations=[withdrawal] if withdrawal.is_file() else [],
+        trust_registry_url=trust_registry_url(work),
+    )
+    write_json(served, view)
 
 
 class _Kept(logging.Handler):
@@ -482,7 +591,15 @@ def build_and_check(work: Path) -> bool:
         (work / "verify-output.txt").write_text(verified.stdout, encoding="utf-8")
     shown = subprocess.run(["node", "display.mjs"], cwd=work, capture_output=True, text=True, check=False)
     show(shown)
-    return checked.returncode == 0 and verified.returncode == 0 and shown.returncode == 0
+    declared = True
+    if (work / DECLARATION_SERVED).is_file():
+        declared, lines = check_declaration(work / "docs")
+        for line in lines:
+            print(line)
+        if declared and read_json(work / DECLARATION_SERVED)["package"]["signer"]["identifier"] != policy["signer"]:
+            print("declaration: FAILED: not signed by the records' key, which the registry lists")
+            declared = False
+    return checked.returncode == 0 and verified.returncode == 0 and shown.returncode == 0 and declared
 
 
 # --- the run ------------------------------------------------------------------------------------
@@ -514,6 +631,15 @@ def run(repo: Path, mode: str, dry_run: bool) -> int:
             for record in records:
                 if "restates" in record and not (work / signed_path(record["name"])).is_file():
                     signers.add(sign_record(work, plan, record))
+            declaration = plan.get("declaration")
+            if declaration is not None and not (work / signed_path(DECLARATION)).is_file():
+                signers.add(sign_declaration(work, plan))
+            if (
+                declaration is not None
+                and "withdraw" in declaration
+                and not (work / withdrawal_path(DECLARATION)).is_file()
+            ):
+                signers.add(withdraw_record(work, {"name": DECLARATION, "withdraw": declaration["withdraw"]}))
             waiting = [
                 c["name"] for c in plan["corroborations"] if not (work / corroboration_path(c["name"])).is_file()
             ]
@@ -533,6 +659,7 @@ def run(repo: Path, mode: str, dry_run: bool) -> int:
             )
 
         assemble_host(work, plan)
+        serve_declaration(work)
         passed = build_and_check(work)
         changes = differences(repo, work)
         if not passed:

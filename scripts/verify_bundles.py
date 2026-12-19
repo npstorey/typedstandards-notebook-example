@@ -1,19 +1,24 @@
-"""Verify every bundle docs/records.json lists with typedstandards.verify, offline.
+"""Verify every bundle docs/records.json lists with typedstandards.verify, offline, and the host's
+declaration when one is served.
 
     uv run scripts/verify_bundles.py [--docs DIR]
 
 It prints one line per bundle, `ok <status> <name> <bundle>` or `FAILED <name> <bundle>: <why>`,
-then a total, and exits 0 only when every bundle reads ok: the CLI verifies it (exit 0) and its
-lifecycle status equals the status the index states. It exits 1 when any bundle fails, and 2 when
-the index cannot be read or lists no record. It holds no key and reads no secret: verify needs
-none. `typedstandards.verify` drops a served bundle's top-level `trustRegistry` before the CLI
-reads it (typedstandards#136) and changes nothing else.
+then a total. When the directory serves `.well-known/typed-host.json`, the host's declaration, it
+then verifies that file with typedstandards.verify and runs `node scripts/check_declaration.mjs`,
+which reads the publisher index's offline listing rules over it (see that script). It exits 0 only
+when every bundle reads ok (the CLI verifies it, exit 0, and its lifecycle status equals the status
+the index states) and a served declaration verifies and passes those rules. It exits 1 when any
+fails, and 2 when the index cannot be read or lists no record. It holds no key and reads no secret:
+verify needs none. CLI 0.3.0 and later accept a served bundle's top-level `trustRegistry` and do not
+read it (typedstandards#136).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -21,6 +26,11 @@ from typing import Any
 import typedstandards
 
 ROOT = Path(__file__).resolve().parent.parent
+#: Where host-core serves the key registry, and where this host serves its declaration, under docs/.
+REGISTRY_PATH = ".well-known/typed-publisher.json"
+DECLARATION_PATH = ".well-known/typed-host.json"
+DECLARATION_SERVED = f"docs/{DECLARATION_PATH}"
+CHECK_DECLARATION = ROOT / "scripts" / "check_declaration.mjs"
 
 
 def _verify_one(docs: Path, record: dict[str, Any]) -> tuple[bool, str]:
@@ -43,6 +53,25 @@ def _verify_one(docs: Path, record: dict[str, Any]) -> tuple[bool, str]:
     if status != record.get("status"):
         return False, f"FAILED {name} {bundle}: the bundle reads {status}, the index states {record.get('status')}"
     return True, f"ok    {status:<10} {name} {bundle}"
+
+
+def check_declaration(docs: Path) -> tuple[bool, list[str]]:
+    """The served declaration: typedstandards.verify over it, then check_declaration.mjs's rules."""
+    path = docs / DECLARATION_PATH
+    try:
+        result = typedstandards.verify(path)
+    except typedstandards.VerificationError as err:
+        failures = (err.document or {}).get("failures") or [err.stderr.strip()]
+        return False, [f"FAILED declaration {DECLARATION_PATH}: " + "; ".join(str(f) for f in failures)]
+    except typedstandards.CliError as err:
+        return False, [f"FAILED declaration {DECLARATION_PATH}: {err}"]
+    status = (result.get("lifecycle") or {}).get("status")
+    lines = [f"ok    {status:<10} declaration {DECLARATION_PATH} (typedstandards.verify)"]
+    rules = subprocess.run(
+        ["node", str(CHECK_DECLARATION), str(docs)], cwd=ROOT, capture_output=True, text=True, check=False
+    )
+    lines += (rules.stdout + rules.stderr).splitlines()
+    return rules.returncode == 0, lines
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -71,6 +100,13 @@ def main(argv: list[str] | None = None) -> int:
         failed += 0 if ok else 1
         print(line)
     print(f"bundles: {len(records)} listed, {len(records) - failed} ok, {failed} failed")
+    if (docs / DECLARATION_PATH).is_file():
+        declared, lines = check_declaration(docs)
+        for line in lines:
+            print(line)
+        failed += 0 if declared else 1
+    else:
+        print(f"declaration: {DECLARATION_PATH} is not served")
     return 0 if failed == 0 else 1
 
 
