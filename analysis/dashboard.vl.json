@@ -1,0 +1,232 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "311 noise complaints per week, NYC, 2025: Monday weeks summed from daily counts.",
+  "title": "311 noise complaints per week, NYC, 2025 (Monday weeks)",
+  "width": 680,
+  "height": 280,
+  "data": {
+    "values": [
+      {
+        "week": "2025-01-06",
+        "complaints": 31282
+      },
+      {
+        "week": "2025-01-13",
+        "complaints": 12714
+      },
+      {
+        "week": "2025-01-20",
+        "complaints": 11705
+      },
+      {
+        "week": "2025-01-27",
+        "complaints": 9619
+      },
+      {
+        "week": "2025-02-03",
+        "complaints": 10354
+      },
+      {
+        "week": "2025-02-10",
+        "complaints": 9000
+      },
+      {
+        "week": "2025-02-17",
+        "complaints": 12882
+      },
+      {
+        "week": "2025-02-24",
+        "complaints": 10215
+      },
+      {
+        "week": "2025-03-03",
+        "complaints": 11258
+      },
+      {
+        "week": "2025-03-10",
+        "complaints": 12752
+      },
+      {
+        "week": "2025-03-17",
+        "complaints": 11396
+      },
+      {
+        "week": "2025-03-24",
+        "complaints": 12875
+      },
+      {
+        "week": "2025-03-31",
+        "complaints": 12150
+      },
+      {
+        "week": "2025-04-07",
+        "complaints": 10293
+      },
+      {
+        "week": "2025-04-14",
+        "complaints": 17104
+      },
+      {
+        "week": "2025-04-21",
+        "complaints": 14948
+      },
+      {
+        "week": "2025-04-28",
+        "complaints": 17071
+      },
+      {
+        "week": "2025-05-05",
+        "complaints": 17455
+      },
+      {
+        "week": "2025-05-12",
+        "complaints": 17149
+      },
+      {
+        "week": "2025-05-19",
+        "complaints": 14763
+      },
+      {
+        "week": "2025-05-26",
+        "complaints": 17661
+      },
+      {
+        "week": "2025-06-02",
+        "complaints": 17687
+      },
+      {
+        "week": "2025-06-09",
+        "complaints": 16504
+      },
+      {
+        "week": "2025-06-16",
+        "complaints": 16906
+      },
+      {
+        "week": "2025-06-23",
+        "complaints": 15863
+      },
+      {
+        "week": "2025-06-30",
+        "complaints": 16612
+      },
+      {
+        "week": "2025-07-07",
+        "complaints": 13570
+      },
+      {
+        "week": "2025-07-14",
+        "complaints": 13900
+      },
+      {
+        "week": "2025-07-21",
+        "complaints": 16299
+      },
+      {
+        "week": "2025-07-28",
+        "complaints": 16009
+      },
+      {
+        "week": "2025-08-04",
+        "complaints": 16781
+      },
+      {
+        "week": "2025-08-11",
+        "complaints": 14030
+      },
+      {
+        "week": "2025-08-18",
+        "complaints": 17060
+      },
+      {
+        "week": "2025-08-25",
+        "complaints": 18385
+      },
+      {
+        "week": "2025-09-01",
+        "complaints": 15853
+      },
+      {
+        "week": "2025-09-08",
+        "complaints": 17251
+      },
+      {
+        "week": "2025-09-15",
+        "complaints": 18378
+      },
+      {
+        "week": "2025-09-22",
+        "complaints": 19763
+      },
+      {
+        "week": "2025-09-29",
+        "complaints": 18905
+      },
+      {
+        "week": "2025-10-06",
+        "complaints": 20402
+      },
+      {
+        "week": "2025-10-13",
+        "complaints": 21489
+      },
+      {
+        "week": "2025-10-20",
+        "complaints": 18179
+      },
+      {
+        "week": "2025-10-27",
+        "complaints": 14824
+      },
+      {
+        "week": "2025-11-03",
+        "complaints": 14058
+      },
+      {
+        "week": "2025-11-10",
+        "complaints": 15036
+      },
+      {
+        "week": "2025-11-17",
+        "complaints": 13691
+      },
+      {
+        "week": "2025-11-24",
+        "complaints": 20106
+      },
+      {
+        "week": "2025-12-01",
+        "complaints": 24302
+      },
+      {
+        "week": "2025-12-08",
+        "complaints": 23513
+      },
+      {
+        "week": "2025-12-15",
+        "complaints": 13227
+      },
+      {
+        "week": "2025-12-22",
+        "complaints": 10156
+      }
+    ]
+  },
+  "mark": {
+    "type": "bar",
+    "tooltip": true
+  },
+  "encoding": {
+    "x": {
+      "field": "week",
+      "type": "temporal",
+      "timeUnit": "yearmonthdate",
+      "title": "Week starting (Monday)"
+    },
+    "y": {
+      "field": "complaints",
+      "type": "quantitative",
+      "title": "Complaints"
+    }
+  }
+}
