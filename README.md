@@ -10,34 +10,77 @@ served at `https://notebook.typedstandards.org`.
 
 <!-- P3b: the verifier badge for the notebook record goes here (`npx typedstandards-host links`). -->
 
-**Status.** The scaffold is in place: the signing script, the Python verify job, the display
-policy and this README's structure. The example's own records are not signed yet. Until they
-are, the site's one record is the host template's placeholder note, `records/first-note.md`,
-signed under the template's throwaway key, because host-core serves no host with zero records.
-The sections marked *to come* are filled when the records are signed.
+**Status.** The analysis, its snapshot, the claims and the signing plan are in place; the owner
+has not signed them yet. Until the owner's two signing runs are committed, the site's one record
+is the host template's placeholder note, `records/first-note.md`, signed under the template's
+throwaway key, because host-core serves no host with zero records. The sections marked *to come*
+are filled from those runs.
+
+## The analysis
+
+One question, answered from public open data: **how did weekly noise complaints to NYC's 311 move
+across 2025?**
+
+- **The query.** One SoQL query to the NYC Open Data portal, dataset `erm2-nwe9` (311 Service
+  Requests): the number of service requests per day whose `complaint_type` starts with `Noise`,
+  `created_date` from 2025-01-06T00:00:00 to 2025-12-28T23:59:59, grouped and ordered by day.
+  Its exact URL is in `analysis/data/noise-daily-2025.json.pin.json`.
+- **The snapshot.** `typedstandards.pin(url, save=...)` fetched it once, on 2026-12-19 at
+  20:51:26.495Z, and saved the body as `analysis/data/noise-daily-2025.json` (357 rows, one per
+  day; 19,635 bytes; SHA-256
+  `61a434a1e5a0e2a957ae4c88c29f0aa757a3f9cc1322d8cd341421a94d28c300`), with the retrieval entry
+  beside it (the URL, that digest and length, the HTTP status, the time, and the portal's
+  `rowsUpdatedAt`, `1797647653`). The portal's `created_date` is local New York time, so a day is
+  a local calendar day.
+- **The notebook.** `analysis/noise_weekly.py`, a [Marimo](https://marimo.io) notebook, reads
+  only that file. It sums the 357 days into 51 Monday-to-Sunday weeks, states three claims, and
+  writes `analysis/weekly.svg` (the chart) and `analysis/dashboard.vl.json` (a Vega-Lite spec of
+  the same series). Both are byte-stable: the same snapshot always writes the same bytes, and a
+  test holds them to a fresh render. Run it with `uv run analysis/noise_weekly.py`, or open it
+  with `uv run marimo edit analysis/noise_weekly.py`. Marimo is a dev dependency only; the
+  signing scripts never import it.
+- **The claims**, one file each under `claims/`: the peak week (from Monday 2025-01-06, 31,282
+  complaints), the low week (from Monday 2025-02-10, 9,000) and the total over the 51 weeks
+  (803,385). A test recomputes every number in them from the snapshot. The first week's daily
+  counts are two to four times the following weeks'; the snapshot shows that and does not say why.
+- **One claim is corrected on purpose.** `claims/peak-week.md` counts weeks Sunday to Saturday,
+  where the notebook sums Monday weeks, so it names a different peak week (from Sunday
+  2025-11-30, 24,276). It is signed, then withdrawn with a reason that says the correction was
+  made on purpose to show the lifecycle, and restated by `claims/peak-week-restated.md`.
+
+**Terms of use, read 2026-12-19.** The dataset's metadata names no licence (`license` is null)
+and gives its attribution as `311`. The NYC Open Data FAQ
+(<https://www.nyc.gov/opendata/get-started/FAQs>), under "Are there restrictions on how I can use
+Open Data?", answers: "Open Data belongs to all New Yorkers. There are no restrictions on the use
+of Open Data." The nyc.gov Terms of Use (<https://www.nyc.gov/main/terms-of-use>) provide its
+materials "as is", without warranties of accuracy, completeness or currency. So the snapshot is
+committed here and signed inline, not as a manifest.
 
 ## What it is, and what it is not
 
 It is:
 
-- **A file-by-file record of an analysis.** Each file is one record: an analysis notebook, a
-  dashboard source and a graph file at a pinned commit of an outside project's public repository,
-  each signed with `vcsRef` naming that repository, commit and path; a snapshot of each input the
-  notebook retrieved, signed with its retrieval pin; and small claim files, one per claim that
-  needs its own identity. Every record is `content/analysis/v1` under the
+- **A file-by-file record of an analysis.** Each file is one record: the analysis notebook, its
+  dashboard source and its graph file, at the commit of this repository that added them, each
+  signed with `vcsRef` naming this repository, that commit and the file's path; the snapshot the
+  notebook reads, signed with its retrieval pin; and small claim files, one per claim that needs
+  its own identity. Every record is `content/analysis/v1` under the
   `scripted-recomputation` producer profile, its file's exact bytes signed inline under
   `raw-bytes/v1`.
-- **A lifecycle, shown once each way.** One claim is withdrawn with its reason and restated by a
-  new record that names it; one claim is corroborated under a second key.
+- **A lifecycle, shown once each way.** One claim is withdrawn, on purpose and saying so, and
+  restated by a new record that names it; one claim is corroborated under a second key.
+- **A host that declares itself.** The publisher's key also signs this host's declaration, served
+  at `/.well-known/typed-host.json`, which asks typedstandards.org to list the host
+  ([declaring this host](#declaring-this-host)).
 - **Signed in the owner's terminal, checked on every push.** The workflow holds no key.
 
 It is not:
 
 - **A verdict that the analysis is right.** A signature shows that the bytes are unchanged since
   signing and who signed them, not that any statement in them is true.
-- **A statement by the outside project.** The records are this example's statements about the
-  outside project's public files. Its own judgments stay where it made them; the records map to
-  them and never duplicate them.
+- **A statement by the data's publisher.** The records are this example's statements about its
+  own analysis of a public dataset. The portal publishes the data; it has not reviewed or
+  endorsed anything here.
 - **A Python producer or verifier.** `typedstandards` runs the CLI, which does all of the format's
   work. The scripts here arrange inputs and read results.
 
@@ -45,17 +88,21 @@ It is not:
 
 | Path | What |
 |---|---|
-| `signing-plan.json` | What `scripts/sign_records.py` signs: the records, the withdrawals, the restatements, the corroborations ([the signing plan](#the-signing-plan)). |
-| `records/` | What signing reads and prints, kept out of `docs/`: each record's input (`<name>.input.json`), `sign`'s output (`<name>.signed.json`), and a withdrawal's input and output (`<name>.withdraw-input.json`, `<name>.withdrawal.json`), plus each corroboration's input (`<name>.attest-input.json`). The files signed may live elsewhere in the repository; the plan names each one's path. |
+| `analysis/` | The analysis: `noise_weekly.py` (the Marimo notebook), `dashboard.vl.json` and `weekly.svg` (what it writes), and `data/` (the snapshot and its retrieval entry). |
+| `claims/` | The claim files, one per claim. |
+| `signing-plan.json` | What `scripts/sign_records.py` signs: the records, the withdrawals, the restatements, the corroborations and the host's declaration ([the signing plan](#the-signing-plan)). |
+| `records/` | What signing reads and prints, kept out of `docs/`: each record's input (`<name>.input.json`), `sign`'s output (`<name>.signed.json`), and a withdrawal's input and output (`<name>.withdraw-input.json`, `<name>.withdrawal.json`), plus each corroboration's input (`<name>.attest-input.json`). The declaration's are `host-declaration.input.json` and `host-declaration.signed.json` (`declare`'s output, from which a withdrawal is built). The files signed live elsewhere in the repository; the plan names each one's path. |
 | `host.json` | The host manifest host-core reads. `scripts/sign_records.py` writes its `records` from the plan; `origin`, `visibility` and the comments are written by hand. |
 | `host-policy.json` | The display policy: which records a page shows, and as what. |
-| `docs/` | What Pages serves. `bundles/`, `.well-known/typed-publisher.json` and `records.json` are `typedstandards-host build`'s output; `attestations/` holds the corroborations and what `attest` printed on stderr; `.nojekyll`, `CNAME` and `index.html` are written by hand. |
+| `docs/` | What Pages serves. `bundles/`, `.well-known/typed-publisher.json` and `records.json` are `typedstandards-host build`'s output; `.well-known/typed-host.json` is the host's declaration, which `scripts/sign_records.py` writes; `attestations/` holds the corroborations and what `attest` printed on stderr; `.nojekyll`, `CNAME` and `index.html` are written by hand. |
 | `verify-output.txt` | The golden: `typedstandards-host verify`'s output on `docs/`. |
 | `display.mjs` | Reads every record through `host-policy.json` with host-core's `displayOf`, and exits 1 when one is refused. |
 | `scripts/sign_records.py` | The owner's signing script ([below](#how-the-owner-signs)). |
-| `scripts/verify_bundles.py` | `typedstandards.verify` over every bundle `docs/records.json` lists. |
-| `tests/` | The example's tests: the domain, the verify script, the signing script on a synthetic plan with throwaway seeds, and the guard that keeps the seed out of the code. |
-| `pyproject.toml`, `uv.lock`, `.python-version` | The Python project: not a package, Python 3.12 or later, `typedstandards` pinned exactly. |
+| `scripts/verify_bundles.py` | `typedstandards.verify` over every bundle `docs/records.json` lists, and over the declaration with `scripts/check_declaration.mjs`. |
+| `scripts/check_declaration.mjs` | The publisher index's listing rules a declaration can pass offline, read over `docs/`. |
+| `scripts/new_seed.py` | Makes a signing seed and stores it in 1Password, printing only its reference ([two keys](#two-keys-both-kept)). |
+| `tests/` | The example's tests: the analysis against its snapshot, the committed plan signed end to end under throwaway seeds, the signing script on a synthetic plan, the seed command with `op` stubbed, the domain, the verify script, and the guard that keeps the seed out of the code. |
+| `pyproject.toml`, `uv.lock`, `.python-version` | The Python project: not a package, Python 3.12 or later, `typedstandards` pinned exactly, Marimo in the dev group. |
 | `package.json`, `package-lock.json` | host-core 0.1.4 and the CLI 0.4.0, pinned exactly. |
 | `.github/workflows/check.yml` | The workflow. |
 | `.gitleaks.toml` | Tells gitleaks that an Ed25519 `did:key` identifier is a public key, not a secret. |
@@ -79,9 +126,12 @@ On every push and pull request, two jobs, each holding no key and reading no sec
 1. `npm ci`, then `uv sync --locked`, which installs the exact `typedstandards` `uv.lock` pins.
 2. `uv run scripts/verify_bundles.py` runs `typedstandards.verify` over every bundle
    `docs/records.json` lists, prints one line per bundle, and exits non-zero unless each reads
-   `ok` with the status the index states.
-3. `uv run pytest` runs the example's tests. They sign synthetic records under seeds they generate
-   and discard, in a temporary copy of the repository.
+   `ok` with the status the index states. When `docs/.well-known/typed-host.json` is served, it
+   also verifies the declaration and runs `scripts/check_declaration.mjs` over it.
+3. `uv run pytest` runs the example's tests. They sign the committed plan and synthetic ones under
+   seeds they generate and discard, in a temporary copy of the repository. The job checks out the
+   full history (`fetch-depth: 0`), so a test can read the commit the source records' `vcsRef`
+   names.
 
 The workflow pins Node's major version, 24, for the template's reason: the first line of
 `verify`'s output names no Node version, so the golden stays equal across Node 24 patches.
@@ -102,20 +152,29 @@ from the environment it inherits. The script never names, reads, prints or passe
 
 ### Two keys, both kept
 
-The publisher's key signs the records and the withdrawal. The corroborator's key signs the
-corroboration, and must be a different key. Each is a seed, the base64 of 32 random bytes, kept
-in a secret store. An env file outside the repository maps the CLI's variable to the store's
-reference, never to a value:
+The publisher's key signs the records, the withdrawal and the host's declaration. The
+corroborator's key signs the corroboration, and must be a different key. Each is a seed, the
+base64 of 32 random bytes, kept in 1Password. An env file outside the repository maps the CLI's
+variable to the item's secret reference, never to a value.
+
+`scripts/new_seed.py` makes both. It creates the seed from `secrets`, hands it to
+`op item create` on standard input as a new Password item, and writes the env file with the
+item's reference (`op://<vault id>/<item id>/password`), mode 0600. It never prints the seed,
+passes it as an argument or writes it to disk. It refuses, creating nothing, when `op` is not
+signed in, when the vault already holds an item with that title, or when the env file exists.
+From the repository's root, dry run first:
 
 ```sh
-# ~/.config/typedstandards/notebook-publisher.env
-TYPEDSTANDARDS_SIGNING_SEED_B64=op://<vault>/<publisher item>/<field>
+DRY_RUN=1 uv run scripts/new_seed.py "typedstandards-notebook-example publisher seed" --env-file "$HOME/.config/typedstandards/notebook-publisher.env" --env-name TYPEDSTANDARDS_SIGNING_SEED_B64
+uv run scripts/new_seed.py "typedstandards-notebook-example publisher seed" --env-file "$HOME/.config/typedstandards/notebook-publisher.env" --env-name TYPEDSTANDARDS_SIGNING_SEED_B64
+
+DRY_RUN=1 uv run scripts/new_seed.py "typedstandards-notebook-example corroborator seed" --env-file "$HOME/.config/typedstandards/notebook-corroborator.env" --env-name TYPEDSTANDARDS_SIGNING_SEED_B64
+uv run scripts/new_seed.py "typedstandards-notebook-example corroborator seed" --env-file "$HOME/.config/typedstandards/notebook-corroborator.env" --env-name TYPEDSTANDARDS_SIGNING_SEED_B64
 ```
 
-```sh
-# ~/.config/typedstandards/notebook-corroborator.env
-TYPEDSTANDARDS_SIGNING_SEED_B64=op://<vault>/<corroborator item>/<field>
-```
+Each live run ends with `new_seed: created '<title>' in op's default vault; wrote <env file>:
+TYPEDSTANDARDS_SIGNING_SEED_B64=op://<vault id>/<item id>/password`. Add `--vault <vault>` to
+choose the vault.
 
 Keep both seeds. A `did:key` cannot be rotated, and a record whose key is gone can never be
 withdrawn or revised: the CLI signs a withdrawal only under the record's own key.
@@ -134,15 +193,20 @@ op run --env-file="$HOME/.config/typedstandards/notebook-corroborator.env" -- uv
 
 - **`publisher`** signs every plan record that has no `records/<name>.signed.json` yet, then
   withdraws every record the plan withdraws that has no withdrawal yet, then signs the
-  restatements.
+  restatements, then the host's declaration if it is not signed yet (and its withdrawal, if the
+  plan withdraws it).
 - **`corroborator`** signs every plan corroboration not yet served, under the second key, and
   refuses one signed under the publisher's key. It runs after the publisher's run: it refuses
   while any record or withdrawal is unsigned.
 
 Every run then writes `host.json`'s records from the plan, removes any served bundle the plan no
-longer lists, rebuilds `docs/` (`typedstandards-host build`), sets `host-policy.json`'s `signer`
-to the records' one `did:key`, and runs `typedstandards-host check`, `typedstandards-host
-verify` (whose output becomes `verify-output.txt`) and `node display.mjs`.
+longer lists, serves the declaration at `docs/.well-known/typed-host.json` (`view` of
+`records/host-declaration.signed.json`, naming the registry host-core serves, carrying its
+withdrawal if any), rebuilds `docs/` (`typedstandards-host build`, which leaves that file as it
+is), sets `host-policy.json`'s `signer` to the records' one `did:key`, and runs
+`typedstandards-host check`, `typedstandards-host verify` (whose output becomes
+`verify-output.txt`), `node display.mjs`, and the declaration's checks (`typedstandards.verify`
+and `scripts/check_declaration.mjs`).
 
 **Every run works in a temporary copy of the repository.** Only when every check passes, and
 `DRY_RUN` is unset, does it copy the files that differ back, listing each one. A run with nothing
@@ -156,7 +220,10 @@ It refuses, writing nothing:
   and sign a restatement);
 - a restatement whose predecessor the plan does not withdraw;
 - a file over 10 MiB (sign a retrieval manifest instead);
-- records signed by more than one key (host-core serves one signer per registry);
+- records signed by more than one key (host-core serves one signer per registry), or a
+  declaration not signed by the records' key;
+- a declaration whose `hostIdentifier` is not `host.json`'s `origin`, a signed declaration the
+  plan no longer matches, and a dropped withdrawal;
 - a corroboration signed under the publisher's key.
 
 Exit codes: 0 ok; 1 a refusal, a failed check or a CLI error; 2 a malformed plan, or no
@@ -177,13 +244,14 @@ hand, and commit.
 | `publisher`, `corroborator` | The `signer` each key signs under: `bindingTier` (`pseudonymous`), `displayName`, and optionally `identifier`, the key's `did:key`. With `identifier` set, the CLI refuses a seed that is not that key. |
 | `records` | The records, in the order host-core serves them. |
 | `corroborations` | The corroborations. |
+| `declaration` | Optional: the host's declaration, signed by the publisher's key with `typedstandards.declare` ([declaring this host](#declaring-this-host)): `hostIdentifier` (`host.json`'s `origin`), `displayName` (the name an index shows), `listIn` (the indexes asked to list the host), and optionally `recordsList`, `claimTypesServed` and `withdraw` (`{reason}`). |
 
 A record:
 
 | Field | What |
 |---|---|
-| `name` | Lowercase letters, digits and `-`; unique. Names the bundle (`bundles/<name>.bundle.json`) and the files under `records/`. |
-| `role` | One of `analysis`, `dashboard-source`, `graph-file`, `retrieval`, `claim` (and `note`, the placeholder's). |
+| `name` | Lowercase letters, digits and `-`; unique, and not `host-declaration`. Names the bundle (`bundles/<name>.bundle.json`) and the files under `records/`. |
+| `role` | One of `analysis`, `dashboard-source`, `graph-file`, `retrieval`, `claim`. |
 | `title` | The bundle's `subjectTitle`. |
 | `file` | The path of the file signed inline, relative to the repository's root: UTF-8, 10 MiB or less. |
 | `prompt` | The record's prompt, signed in full. |
@@ -221,17 +289,16 @@ signed assertion no check recomputes.
 
 *To come.*
 
-<!-- P3b: the outside project's public repository URL, the pinned commit and its licence (only
-     with the owner's word), and one row per signed file: its path at the commit, its role, the
-     record's name, and the file's SHA-256, which a reader recomputes from the repository at that
-     commit with `shasum -a 256 <path>`. -->
+<!-- P3b, after signing: the analysis commit (b3140a5ec3929915d930ceafcd9e3e51ca046e49), and one
+     row per signed file: its path at the commit, its role, the record's name, and the file's
+     SHA-256, which a reader recomputes with `git show <commit>:<path> | shasum -a 256`. -->
 
 ## The mapping
 
 *To come.*
 
-<!-- P3b: the mapping table: each of the outside project's own judgments, where it made it, and
-     the record that maps to it, without restating its verdict. -->
+<!-- P3b, after signing: each claim the notebook states, the cell that states it, and the claim
+     record that carries it. -->
 
 ## The records
 
@@ -257,6 +324,51 @@ host-core 0.1.4 carry no claim-to-claim node in a view
 cannot verify an attestation on its own after signing
 ([typedstandards#120](https://github.com/npstorey/typedstandards/issues/120)). So neither
 `typedstandards-host verify` nor the browser verifier reads it.
+
+## Declaring this host
+
+The publisher's run signs this host's declaration, a `content/host/v1` record
+(`typedstandards.declare`, CLI 0.4.0's `declare`), from the plan's `declaration`:
+`hostIdentifier` `https://notebook.typedstandards.org`, the display name, and `listIn`
+`["https://typedstandards.org"]`. It serves the declaration's commitment view at
+`https://notebook.typedstandards.org/.well-known/typed-host.json`, naming the key registry
+host-core serves on the same origin, `/.well-known/typed-publisher.json`, where the publisher's
+key is active. host-core's `build` writes only bundles, the registry and the index, so it leaves
+the file as it is, and `check` compares only those, so it does not read it; `docs/.nojekyll` keeps
+Pages serving `.well-known/`.
+
+typedstandards.org lists a host after its publisher check passes. `scripts/check_declaration.mjs`
+reads the rules that check applies which need no network, over `docs/`: the declaration names the
+origin it is served from (rule 2); its registry is on that origin, over https, and is the one
+host-core serves, and the declaration's signature verifies there with the key active (rule 3);
+`listIn` names `https://typedstandards.org`, and a display name is given (rule 4); it carries no
+timestamp or log entry that could fail (rule 5); and its status (rule 6). Rule 1 (a public name,
+not on a shared domain such as `github.io`) and the fetches need the live site. The test suite
+makes each offline rule fail once.
+
+**Getting listed** is a separate step, after the site is live: a pull request to
+[npstorey/typedstandards](https://github.com/npstorey/typedstandards) that adds
+`"https://notebook.typedstandards.org"` to `apps/web/declared-hosts.json`. Its `publisher-check`
+fetches the declaration and the registry from the site and applies every rule. The pull request
+and its commit stay public in that repository's history, even after a withdrawal.
+
+**To withdraw** the declaration, add `"withdraw": {"reason": "<why>"}` to the plan's
+`declaration` and run the publisher's mode again, dry run first. It signs an
+`attestation/withdraws/v1` of the declaration under the publisher's key (the declaration's own key:
+a withdrawal by any other key does not change its status) and serves the file again, carrying the
+withdrawal; an index then does not list the host. The CLI's equivalent, by hand, where
+`records/host-declaration.withdraw-input.json` names `targetNodeId` (the declaration's
+`envelopeHash`), the `reason` and the declaration's `signer`:
+
+```sh
+op run --env-file="$HOME/.config/typedstandards/notebook-publisher.env" -- npx typedstandards withdraw --input records/host-declaration.withdraw-input.json > records/host-declaration.withdrawal.json
+npx typedstandards view --signed records/host-declaration.signed.json --visibility public \
+  --trust-registry-url https://notebook.typedstandards.org/.well-known/typed-publisher.json \
+  --withdrawal records/host-declaration.withdrawal.json > docs/.well-known/typed-host.json
+npx typedstandards verify --input docs/.well-known/typed-host.json --json   # lifecycle.status: "withdrawn"
+```
+
+To be listed again, sign a new declaration.
 
 ## Rerunning a pin against a moved source
 
@@ -296,6 +408,8 @@ word.
 | The identifier is the key's | Attested (#14, #6) | #14 reads `key_derived_match`: the `did:key` is derived from the public key that signed. #6: the signature's `kid` equals `metadata.signingKeyId`. |
 | A record is withdrawn, with its reason | Attested (#10), for what the bundle carries | The withdrawal is a signed attestation carried in the record's bundle; `verify` checks its signature and signer, and that the status it gives equals the one `records.json` states. A host could leave a withdrawal out, and the record's own signature cannot show that it was not withdrawn. |
 | A restatement names the record it restates | Asserted | The restatement's package signs the withdrawn record's envelope hash under `extensions` and in `provenance`. No check follows the link. |
+| Why the claim was withdrawn | Asserted | The withdrawal's reason says the correction was made on purpose, to show the lifecycle: the first claim counts Sunday weeks where the notebook sums Monday weeks. The reason is signed; nothing checks that it is true. Both claims' numbers are recomputable from the snapshot. |
+| The host's declaration | Attested (#1, #2), with the key's status the host's statement | `typedstandards.verify` checks the declaration's envelope hash and signature. Its key is active only in the registry this host serves (#5, read by `scripts/check_declaration.mjs`). Being listed by typedstandards.org is that index's decision, after its own check. |
 | A record's role | Asserted; the index's copy is the host's statement | Signed under `extensions["org.typedstandards.notebook"].role`; no check reads it. `host.json` and `records.json` repeat it for the display policy. |
 | The source revision (`vcsRef`) | Asserted; not fetched | The repository URL, commit and path are signed as given. No check fetches the repository or compares the file at that commit. The pin table lets a reader recompute each file's SHA-256 from the repository at that commit. |
 | The retrieval pins | Asserted | Each `queries[]` entry (URL, SHA-256, byte length, HTTP status, retrieval time, and a portal's `rowsUpdatedAt` where it gave one) is a signed assertion. No check fetches the URL or recomputes the digest (spec §8.7.5 item 7). An inline snapshot's bytes are attested as the record's output (#4); the claim that the URL served them rests on the signer's word. |
