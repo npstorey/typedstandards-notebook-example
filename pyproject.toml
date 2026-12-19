@@ -6,7 +6,7 @@ version = "0.0.0"
 description = "A worked example: a notebook's files signed from Python with typedstandards, served through the host template."
 license = "MIT"
 requires-python = ">=3.12"
-dependencies = ["typedstandards==0.1.0"]
+dependencies = ["typedstandards==0.3.0"]
 
 [dependency-groups]
 # marimo runs analysis/noise_weekly.py and its tests; the signing scripts never import it.

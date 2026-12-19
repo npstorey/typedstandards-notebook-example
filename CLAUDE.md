@@ -7,8 +7,10 @@ with [`typedstandards`](https://pypi.org/project/typedstandards/) (the Python wr
 says what it adds and what is still to come. It is served at `notebook.typedstandards.org`
 (`docs/CNAME`, `host.json` `origin`).
 
-Pins, all exact: `typedstandards` in `pyproject.toml` and `uv.lock`; `@typedstandards/host-core`
-0.1.1 and `@typedstandards/cli` 0.2.0 in `package.json` and `package-lock.json`.
+Pins, all exact: `typedstandards` 0.3.0 in `pyproject.toml` and `uv.lock`;
+`@typedstandards/host-core` 0.1.4 and `@typedstandards/cli` 0.4.0 in `package.json` and
+`package-lock.json`. These depart from the host template's pins (host-core 0.1.1, CLI 0.2.0):
+CLI 0.4.0 is the one `typedstandards` 0.3.0 runs, and the first with `declare`.
 
 ## Development loop
 

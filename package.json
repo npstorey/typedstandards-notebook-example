@@ -15,9 +15,9 @@
     "display": "node display.mjs"
   },
   "dependencies": {
-    "@typedstandards/host-core": "0.1.1"
+    "@typedstandards/host-core": "0.1.4"
   },
   "devDependencies": {
-    "@typedstandards/cli": "0.2.0"
+    "@typedstandards/cli": "0.4.0"
   }
 }

@@ -563,15 +563,15 @@ wheels = [
 
 [[package]]
 name = "typedstandards"
-version = "0.1.0"
+version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/69/f9/c8f793adb48ebceeb9120cff43cb9374e48a72e9ef701b1e73e0d5ad38f0/typedstandards-0.1.0.tar.gz", hash = "sha256:e56454add4e876631b0ec34ebcc988938b88e5d0f6286fc00b3407158d3e019d", size = 80413, upload-time = "2026-10-04T18:24:44.467Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c9/af/293db5a538fd270969b469638c5854032f15096cb515043c607b5ac25aad/typedstandards-0.3.0.tar.gz", hash = "sha256:94a2fa034474c136c3279fadf9eb3151f6e64613a66e33282a70f3ea7c109258", size = 141937, upload-time = "2026-12-19T18:06:47.283Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9e/40/6cc0a520391c511f9288ab978eaef65aae944964677ac9965ff79243231a/typedstandards-0.1.0-py3-none-any.whl", hash = "sha256:ab96e211f92e9f49ec00fd8fbb8ff9b11afb81068458e1e946696cd5f6bbd469", size = 973997, upload-time = "2026-10-04T18:24:43.012Z" },
+    { url = "https://files.pythonhosted.org/packages/da/5c/1216be90073d48086f385f9a924719ed7b1c3ad9d70c76d9885d4e6b4525/typedstandards-0.3.0-py3-none-any.whl", hash = "sha256:135ba669fb8b457d99b93315fba08d5190ead06a5b96a372a08c9e0f621050a8", size = 1086702, upload-time = "2026-12-19T18:06:45.916Z" },
 ]
 
 [[package]]
@@ -589,7 +589,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "typedstandards", specifier = "==0.1.0" }]
+requires-dist = [{ name = "typedstandards", specifier = "==0.3.0" }]
 
 [package.metadata.requires-dev]
 dev = [

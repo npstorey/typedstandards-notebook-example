@@ -56,7 +56,7 @@ It is not:
 | `scripts/verify_bundles.py` | `typedstandards.verify` over every bundle `docs/records.json` lists. |
 | `tests/` | The example's tests: the domain, the verify script, the signing script on a synthetic plan with throwaway seeds, and the guard that keeps the seed out of the code. |
 | `pyproject.toml`, `uv.lock`, `.python-version` | The Python project: not a package, Python 3.12 or later, `typedstandards` pinned exactly. |
-| `package.json`, `package-lock.json` | host-core 0.1.1 and the CLI 0.2.0, pinned exactly. |
+| `package.json`, `package-lock.json` | host-core 0.1.4 and the CLI 0.4.0, pinned exactly. |
 | `.github/workflows/check.yml` | The workflow. |
 | `.gitleaks.toml` | Tells gitleaks that an Ed25519 `did:key` identifier is a public key, not a secret. |
 | `CLAUDE.md` | The repository's rules, for people and agents working in it. |
@@ -86,11 +86,13 @@ On every push and pull request, two jobs, each holding no key and reading no sec
 The workflow pins Node's major version, 24, for the template's reason: the first line of
 `verify`'s output names no Node version, so the golden stays equal across Node 24 patches.
 
-`typedstandards` 0.1.0's `verify` sends a served bundle to the CLI on standard input, and fails
-with `EAGAIN` on one larger than about 64 KB
-([typedstandards-python#6](https://github.com/npstorey/typedstandards-python/issues/6)). The
-placeholder's bundle is about 4 KB. The pin moves to the release that fixes it before the
-example's records, some of them larger, are served.
+**Pins.** `typedstandards` 0.3.0 (which runs CLI 0.4.0), `@typedstandards/host-core` 0.1.4 and
+`@typedstandards/cli` 0.4.0, each exact. They depart from the host template's pins (host-core
+0.1.1, CLI 0.2.0): CLI 0.4.0 is the CLI `typedstandards` 0.3.0 runs and the first with `declare`,
+which signs this host's declaration, and host-core 0.1.2 to 0.1.4 are patches that build, check
+and report as 0.1.1 does, but refuse a JSON text that repeats a member name. Since 0.1.1,
+`typedstandards` hands every input to the CLI as a temporary file, so a bundle of any size
+verifies ([typedstandards-python#6](https://github.com/npstorey/typedstandards-python/issues/6)).
 
 ## How the owner signs
 
@@ -249,9 +251,9 @@ The corroboration is signed with `attest` under the corroborator's key. `attest`
 offline before it prints it (`checkAttestationNode`), and the signing script keeps what it
 printed on stderr beside the node. It is served as a file beside the bundles, at
 `docs/attestations/<name>.json`, and its `nodeId` is in the target record's `extensions` in
-`host.json` and `records.json`. It is not carried in the target's bundle, because CLI 0.2.0 and
-host-core 0.1.1 carry no claim-to-claim node in a view
-([typedstandards#122](https://github.com/npstorey/typedstandards/issues/122)), and CLI 0.2.0
+`host.json` and `records.json`. It is not carried in the target's bundle, because CLI 0.4.0 and
+host-core 0.1.4 carry no claim-to-claim node in a view
+([typedstandards#122](https://github.com/npstorey/typedstandards/issues/122)), and CLI 0.4.0
 cannot verify an attestation on its own after signing
 ([typedstandards#120](https://github.com/npstorey/typedstandards/issues/120)). So neither
 `typedstandards-host verify` nor the browser verifier reads it.
@@ -297,7 +299,7 @@ word.
 | A record's role | Asserted; the index's copy is the host's statement | Signed under `extensions["org.typedstandards.notebook"].role`; no check reads it. `host.json` and `records.json` repeat it for the display policy. |
 | The source revision (`vcsRef`) | Asserted; not fetched | The repository URL, commit and path are signed as given. No check fetches the repository or compares the file at that commit. The pin table lets a reader recompute each file's SHA-256 from the repository at that commit. |
 | The retrieval pins | Asserted | Each `queries[]` entry (URL, SHA-256, byte length, HTTP status, retrieval time, and a portal's `rowsUpdatedAt` where it gave one) is a signed assertion. No check fetches the URL or recomputes the digest (spec §8.7.5 item 7). An inline snapshot's bytes are attested as the record's output (#4); the claim that the URL served them rests on the signer's word. |
-| The corroboration | Checked at signing; its `nodeId` in the index is the host's statement | `attest` checked the node's integrity and signature before printing it; the script keeps its stderr. It is served beside the bundle and not carried in it ([#122](https://github.com/npstorey/typedstandards/issues/122)); CLI 0.2.0 has no standalone check for it ([#120](https://github.com/npstorey/typedstandards/issues/120)). Its signer is a second pseudonymous `did:key`; that two keys signed does not show that two people did. |
+| The corroboration | Checked at signing; its `nodeId` in the index is the host's statement | `attest` checked the node's integrity and signature before printing it; the script keeps its stderr. It is served beside the bundle and not carried in it ([#122](https://github.com/npstorey/typedstandards/issues/122)); CLI 0.4.0 has no standalone check for it ([#120](https://github.com/npstorey/typedstandards/issues/120)). Its signer is a second pseudonymous `did:key`; that two keys signed does not show that two people did. |
 | The served files are what host-core builds | Checked by `check`, not by a verifier | `check` rebuilds `docs/` from `host.json` and `records/` and compares byte for byte. The bundle's view fields that are not copied from the package (the title, the visibility, `trustRegistryUrl` and the registry copy) are the host's. `verify` checks that every copied field equals the package's. |
 | The key is active | Host's statement | `.well-known/typed-publisher.json` lists the key as active from the first record's `createdAt`, and #5 reads `active`. That shows which host publishes the statement, not who holds the key. It is this example's statement, not a Typed Standards record, and not an endorsement by the specification or by typedstandards.org, although this host is a subdomain of it. |
 | Who holds the keys | Not covered | The signers are pseudonymous `did:key`s. A `displayName` is self-described. |
@@ -310,7 +312,7 @@ word.
 
 ## Visibility is host-wide
 
-`visibility` in `host.json` is every record's disclosure state: host-core 0.1.1 has no
+`visibility` in `host.json` is every record's disclosure state: host-core 0.1.4 has no
 per-record visibility. It is `public`.
 
 ## Regenerate the golden
