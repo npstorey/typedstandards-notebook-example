@@ -1,0 +1,115 @@
+{
+  "protocolVersion": "0.1.0",
+  "packageHash": "2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e",
+  "visibility": "public",
+  "captureMethod": "script-run",
+  "contentProfile": "default",
+  "producerProfile": "scripted-recomputation/notebook-example",
+  "type": "content/analysis/v1",
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example",
+    "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  },
+  "contentHash": {
+    "sha256": "09541e8813195aced754bccccc58617001d1ead6fd2cd5871bf120e75e853c13"
+  },
+  "contentCanonicalization": "https://typedstandards.org/canonicalization/raw-bytes/v1",
+  "signature": {
+    "signature": "mxo2zU1xzkBq/qKOY5sp/Znvrngx8999ioIUzz1Su4ZcXyNnupCFGeE2WcSwKmMdQc1kRgWaux6WCrLuSJkHDg==",
+    "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  },
+  "lifecycleAttestations": [
+    {
+      "node": {
+        "metadata": {
+          "schemaVersion": "0.1.0",
+          "packageId": "75c31b83-2aae-47b0-b493-4f84dd3c97ac",
+          "createdAt": "2026-12-19T23:35:14.343Z",
+          "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+        },
+        "type": "attestation/withdraws/v1",
+        "signer": {
+          "bindingTier": "pseudonymous",
+          "displayName": "typedstandards-notebook-example",
+          "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+        },
+        "targetNodeId": "2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e",
+        "contentCanonicalization": "https://typedstandards.org/canonicalization/legacy-json/v1",
+        "reason": "Withdrawn on purpose, to show the lifecycle: this claim counts weeks Sunday to Saturday, while the notebook sums Monday weeks, so its peak week (from Sunday 2025-11-30, 24,276 complaints) is not the notebook's. Restated by claim-peak-week-restated: the week from Monday 2025-01-06, 31,282 complaints.",
+        "effectiveAt": "2026-12-19T23:35:14.343Z",
+        "contentHash": {
+          "sha256": "7844fdd0c05528bba3ee58fee05a8a22e6e3341c09924e645eae99626ab1c023"
+        }
+      },
+      "nodeId": "e788a125be75bef3caf7fe64062710bd0b69ae6308fb0734aa3a2ed630a44026",
+      "signature": {
+        "signature": "K9zFHbJncLEeOvcUWbUYrKwOaqfXOUBSj/JdzoD3okFum3mL6RlnYW1OeaH/MG4oL4BYxAtRaAkn5ZR/fjjNBA==",
+        "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+        "algorithm": "Ed25519ph",
+        "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+      }
+    }
+  ],
+  "trustRegistryUrl": "https://notebook.typedstandards.org/.well-known/typed-publisher.json",
+  "subjectTitle": "The peak week (Sunday weeks; withdrawn)",
+  "subjectSummary": null,
+  "trustRegistry": {
+    "$comment": "This example's own statement about the signing key of the records it serves, served at https://notebook.typedstandards.org/.well-known/typed-publisher.json. The key is a pseudonymous did:key; this statement does not say who holds it. This registry is not a Typed Standards record, and not an endorsement by the Typed Standards specification or by typedstandards.org, although this host is a subdomain of it. activatedAt is the earliest createdAt among the records this host serves, as the signer states it.",
+    "keys": [
+      {
+        "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+        "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+        "status": "active",
+        "activatedAt": "2026-12-19T23:35:13.563Z",
+        "deprecatedAt": null,
+        "revokedAt": null,
+        "signerIdentity": {
+          "bindingTier": "pseudonymous",
+          "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+          "displayName": "typedstandards-notebook-example"
+        }
+      }
+    ]
+  },
+  "package": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "49382f51-fa6c-443a-87c8-a8c48749cfc1",
+      "createdAt": "2026-12-19T23:35:13.991Z",
+      "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "captureMethod": "script-run"
+    },
+    "producerProfile": "scripted-recomputation/notebook-example",
+    "type": "content/analysis/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example",
+      "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/raw-bytes/v1",
+    "prompt": {
+      "hash": "ec44b7e782fdcccd2554f7ffca708cbe642b665f558d991db5c543b4d843e9fe",
+      "visibility": "full_text",
+      "text": "Sign the claim claims/peak-week.md."
+    },
+    "queries": [],
+    "dataSources": [],
+    "cost": {
+      "model": "none"
+    },
+    "skillMetadata": {},
+    "output": "# The peak week\n\nCounting weeks Sunday to Saturday, the week with the most noise complaints to 311 in the snapshot\nbegan on Sunday 2025-11-30, with 24,276 complaints.\n\nRecompute it from the snapshot `analysis/data/noise-daily-2025.json` with\n`weekly_totals(load_daily(path), week_starts_on=6)` from `analysis/noise_weekly.py`.\n",
+    "trace": {},
+    "extensions": {
+      "org.typedstandards.notebook": {
+        "role": "claim"
+      }
+    },
+    "contentHash": {
+      "sha256": "09541e8813195aced754bccccc58617001d1ead6fd2cd5871bf120e75e853c13"
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "protocolVersion": "0.1.0",
+  "packageHash": "20ddce7088e2ea4748c2fa4cf5623c1fbd602cfec2f7eb1e78f9b9be58b7f5e7",
+  "visibility": "public",
+  "captureMethod": "script-run",
+  "contentProfile": "default",
+  "producerProfile": "scripted-recomputation/notebook-example",
+  "type": "content/analysis/v1",
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example",
+    "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  },
+  "contentHash": {
+    "sha256": "e2266a2f0a9fee0961773ec3118ca9cb8ed3aaeb0d5bafa8f25b8d5b5048bef9"
+  },
+  "contentCanonicalization": "https://typedstandards.org/canonicalization/raw-bytes/v1",
+  "signature": {
+    "signature": "kLZqiwJBMikcBN8MYt37hk826TG7Vu3HHEWqI67aUlHys586DHZ7JdTIE+6XFe8JPChLrtJvCirBhWZVgkggDw==",
+    "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  },
+  "trustRegistryUrl": "https://notebook.typedstandards.org/.well-known/typed-publisher.json",
+  "subjectTitle": "The peak week, restated (Monday weeks)",
+  "subjectSummary": null,
+  "trustRegistry": {
+    "$comment": "This example's own statement about the signing key of the records it serves, served at https://notebook.typedstandards.org/.well-known/typed-publisher.json. The key is a pseudonymous did:key; this statement does not say who holds it. This registry is not a Typed Standards record, and not an endorsement by the Typed Standards specification or by typedstandards.org, although this host is a subdomain of it. activatedAt is the earliest createdAt among the records this host serves, as the signer states it.",
+    "keys": [
+      {
+        "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+        "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+        "status": "active",
+        "activatedAt": "2026-12-19T23:35:13.563Z",
+        "deprecatedAt": null,
+        "revokedAt": null,
+        "signerIdentity": {
+          "bindingTier": "pseudonymous",
+          "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+          "displayName": "typedstandards-notebook-example"
+        }
+      }
+    ]
+  },
+  "package": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "2a41b919-b5c9-4058-b288-1c7e1568349e",
+      "createdAt": "2026-12-19T23:35:14.478Z",
+      "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "captureMethod": "script-run"
+    },
+    "producerProfile": "scripted-recomputation/notebook-example",
+    "type": "content/analysis/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example",
+      "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/raw-bytes/v1",
+    "prompt": {
+      "hash": "9a4bdc2db896c056eb27e52e8b6b83c88739117821e38d09a264f778f7a97f8f",
+      "visibility": "full_text",
+      "text": "Sign the claim claims/peak-week-restated.md, which restates claim-peak-week with the notebook's Monday weeks."
+    },
+    "queries": [],
+    "dataSources": [],
+    "cost": {
+      "model": "none"
+    },
+    "skillMetadata": {},
+    "output": "# The peak week, restated\n\nCounting weeks Monday to Sunday, as the notebook does, the week with the most noise complaints to\n311 in the snapshot began on Monday 2025-01-06, with 31,282 complaints.\n\nRecompute it from the snapshot `analysis/data/noise-daily-2025.json` with\n`weekly_totals(load_daily(path))` from `analysis/noise_weekly.py`.\n",
+    "trace": {},
+    "provenance": {
+      "@context": {
+        "prov": "http://www.w3.org/ns/prov#"
+      },
+      "@graph": [
+        {
+          "@id": "urn:org.typedstandards.notebook:envelope:2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e",
+          "@type": "prov:Entity"
+        },
+        {
+          "@id": "urn:org.typedstandards.notebook:record:claim-peak-week-restated",
+          "@type": "prov:Entity",
+          "prov:wasRevisionOf": {
+            "@id": "urn:org.typedstandards.notebook:envelope:2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e"
+          }
+        }
+      ]
+    },
+    "extensions": {
+      "org.typedstandards.notebook": {
+        "role": "claim",
+        "restates": "2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e"
+      }
+    },
+    "contentHash": {
+      "sha256": "e2266a2f0a9fee0961773ec3118ca9cb8ed3aaeb0d5bafa8f25b8d5b5048bef9"
+    }
+  }
+}

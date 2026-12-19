@@ -1,0 +1,23 @@
+{
+  "type": "content/analysis/v1",
+  "producerProfile": "scripted-recomputation/notebook-example",
+  "captureMethod": "script-run",
+  "prompt": "Sign the claim claims/total.md.",
+  "promptVisibility": "full_text",
+  "queries": [],
+  "dataSources": [],
+  "cost": {
+    "model": "none"
+  },
+  "skillMetadata": {},
+  "trace": {},
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example"
+  },
+  "extensions": {
+    "org.typedstandards.notebook": {
+      "role": "claim"
+    }
+  }
+}

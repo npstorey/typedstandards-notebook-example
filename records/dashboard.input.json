@@ -1,0 +1,28 @@
+{
+  "type": "content/analysis/v1",
+  "producerProfile": "scripted-recomputation/notebook-example",
+  "captureMethod": "script-run",
+  "prompt": "Sign the Vega-Lite spec analysis/dashboard.vl.json, which the notebook writes, as the file at the commit that added the analysis.",
+  "promptVisibility": "full_text",
+  "queries": [],
+  "dataSources": [],
+  "cost": {
+    "model": "none"
+  },
+  "skillMetadata": {},
+  "trace": {},
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example"
+  },
+  "vcsRef": {
+    "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
+    "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
+    "path": "analysis/dashboard.vl.json"
+  },
+  "extensions": {
+    "org.typedstandards.notebook": {
+      "role": "dashboard-source"
+    }
+  }
+}

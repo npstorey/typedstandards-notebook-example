@@ -1,0 +1,47 @@
+{
+  "package": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "b5fd5440-4009-4693-8c1f-8dd7a79de349",
+      "createdAt": "2026-12-19T23:35:14.220Z",
+      "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "captureMethod": "script-run"
+    },
+    "producerProfile": "scripted-recomputation/notebook-example",
+    "type": "content/analysis/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example",
+      "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/raw-bytes/v1",
+    "prompt": {
+      "hash": "1f98d24d013d1fa90cbbea8b541e987cbd245ef824134c3354f0695240bd34dd",
+      "visibility": "full_text",
+      "text": "Sign the claim claims/total.md."
+    },
+    "queries": [],
+    "dataSources": [],
+    "cost": {
+      "model": "none"
+    },
+    "skillMetadata": {},
+    "output": "# The total\n\nAcross the 51 Monday-to-Sunday weeks from 2025-01-06 to 2025-12-28, the snapshot holds 803,385\nnoise complaints to 311.\n\nRecompute it from the snapshot `analysis/data/noise-daily-2025.json` with\n`findings(weekly_totals(load_daily(path)))[\"total\"]` from `analysis/noise_weekly.py`.\n",
+    "trace": {},
+    "extensions": {
+      "org.typedstandards.notebook": {
+        "role": "claim"
+      }
+    },
+    "contentHash": {
+      "sha256": "bc85288e47353c3d788614ec604cd1e5e9907491c729c999518a0d3353fb6192"
+    }
+  },
+  "envelopeHash": "76e97c6429770baf9f96df0fda14288aa5f47dd9240ad4a2dff6ed0ff70d89ad",
+  "signature": {
+    "signature": "v3b4ef4QfFUhCoEwYmQeSrwHhnDcC80Z62jwDhO5AptjuPAbc4llLc/tjexhqyu5rW6W69xm99COp3aorq2fCA==",
+    "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  }
+}

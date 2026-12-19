@@ -1,7 +1,14 @@
-typedstandards-host verify: records.json lists 1 record, each verified offline by @typedstandards/verify-core with the network blocked
+typedstandards-host verify: records.json lists 8 records, each verified offline by @typedstandards/verify-core with the network blocked
 ok: the envelope hash and signature verify, no check reads alarm, the carried attestations give the status the index states, and the view matches its package and the served registry
-  ok    active     first-note
-records: 1 listed, 1 ok, 0 failed; active 1, withdrawn 0, superseded 0
+  ok    active     notebook
+  ok    active     dashboard
+  ok    active     chart
+  ok    active     snapshot
+  ok    withdrawn  claim-peak-week
+  ok    active     claim-peak-week-restated
+  ok    active     claim-low-week
+  ok    active     claim-total
+records: 8 listed, 8 ok, 0 failed; active 7, withdrawn 1, superseded 0
 registry: .well-known/typed-publisher.json validates, and each record's key reads active in it (#5)
 network: global fetch calls 0; injected fetch calls 0
 result: all checks passed

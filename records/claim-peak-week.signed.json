@@ -1,0 +1,47 @@
+{
+  "package": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "49382f51-fa6c-443a-87c8-a8c48749cfc1",
+      "createdAt": "2026-12-19T23:35:13.991Z",
+      "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "captureMethod": "script-run"
+    },
+    "producerProfile": "scripted-recomputation/notebook-example",
+    "type": "content/analysis/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example",
+      "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/raw-bytes/v1",
+    "prompt": {
+      "hash": "ec44b7e782fdcccd2554f7ffca708cbe642b665f558d991db5c543b4d843e9fe",
+      "visibility": "full_text",
+      "text": "Sign the claim claims/peak-week.md."
+    },
+    "queries": [],
+    "dataSources": [],
+    "cost": {
+      "model": "none"
+    },
+    "skillMetadata": {},
+    "output": "# The peak week\n\nCounting weeks Sunday to Saturday, the week with the most noise complaints to 311 in the snapshot\nbegan on Sunday 2025-11-30, with 24,276 complaints.\n\nRecompute it from the snapshot `analysis/data/noise-daily-2025.json` with\n`weekly_totals(load_daily(path), week_starts_on=6)` from `analysis/noise_weekly.py`.\n",
+    "trace": {},
+    "extensions": {
+      "org.typedstandards.notebook": {
+        "role": "claim"
+      }
+    },
+    "contentHash": {
+      "sha256": "09541e8813195aced754bccccc58617001d1ead6fd2cd5871bf120e75e853c13"
+    }
+  },
+  "envelopeHash": "2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e",
+  "signature": {
+    "signature": "mxo2zU1xzkBq/qKOY5sp/Znvrngx8999ioIUzz1Su4ZcXyNnupCFGeE2WcSwKmMdQc1kRgWaux6WCrLuSJkHDg==",
+    "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  }
+}

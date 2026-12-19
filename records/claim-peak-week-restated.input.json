@@ -1,0 +1,42 @@
+{
+  "type": "content/analysis/v1",
+  "producerProfile": "scripted-recomputation/notebook-example",
+  "captureMethod": "script-run",
+  "prompt": "Sign the claim claims/peak-week-restated.md, which restates claim-peak-week with the notebook's Monday weeks.",
+  "promptVisibility": "full_text",
+  "queries": [],
+  "dataSources": [],
+  "cost": {
+    "model": "none"
+  },
+  "skillMetadata": {},
+  "trace": {},
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example"
+  },
+  "provenance": {
+    "@context": {
+      "prov": "http://www.w3.org/ns/prov#"
+    },
+    "@graph": [
+      {
+        "@id": "urn:org.typedstandards.notebook:envelope:2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e",
+        "@type": "prov:Entity"
+      },
+      {
+        "@id": "urn:org.typedstandards.notebook:record:claim-peak-week-restated",
+        "@type": "prov:Entity",
+        "prov:wasRevisionOf": {
+          "@id": "urn:org.typedstandards.notebook:envelope:2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e"
+        }
+      }
+    ]
+  },
+  "extensions": {
+    "org.typedstandards.notebook": {
+      "role": "claim",
+      "restates": "2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e"
+    }
+  }
+}

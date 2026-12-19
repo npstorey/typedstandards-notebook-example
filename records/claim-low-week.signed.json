@@ -1,0 +1,47 @@
+{
+  "package": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "59ed9bb9-f2a9-4346-a449-f4048a9ce7d1",
+      "createdAt": "2026-12-19T23:35:14.106Z",
+      "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "captureMethod": "script-run"
+    },
+    "producerProfile": "scripted-recomputation/notebook-example",
+    "type": "content/analysis/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example",
+      "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/raw-bytes/v1",
+    "prompt": {
+      "hash": "81a4ab0a8ec7010e280a7207263d0c12b507f36e4f48bc8557e3077b584d2399",
+      "visibility": "full_text",
+      "text": "Sign the claim claims/low-week.md."
+    },
+    "queries": [],
+    "dataSources": [],
+    "cost": {
+      "model": "none"
+    },
+    "skillMetadata": {},
+    "output": "# The low week\n\nCounting weeks Monday to Sunday, the week with the fewest noise complaints to 311 in the snapshot\nbegan on Monday 2025-02-10, with 9,000 complaints.\n\nRecompute it from the snapshot `analysis/data/noise-daily-2025.json` with\n`weekly_totals(load_daily(path))` from `analysis/noise_weekly.py`.\n",
+    "trace": {},
+    "extensions": {
+      "org.typedstandards.notebook": {
+        "role": "claim"
+      }
+    },
+    "contentHash": {
+      "sha256": "d44ce57752c3a52476a8490dd6ed76519bcc3b56340b7a1922e34a28cd4aca13"
+    }
+  },
+  "envelopeHash": "003970cb04438549421e7bd79cf4725a6c5b436db57ad1c0799c30fc4a8c73c2",
+  "signature": {
+    "signature": "TWNs03Q0LUch/K9hpMnxY0e9Rvhd9Kzkx8ingHH+pAPYB2Dy/2uUPXcXzCHm8KQdcm8TSM01rj7K8z5JTZCXDA==",
+    "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "type": "content/analysis/v1",
+  "producerProfile": "scripted-recomputation/notebook-example",
+  "captureMethod": "script-run",
+  "prompt": "Sign the snapshot typedstandards.pin saved from one SoQL query to the NYC Open Data portal (dataset erm2-nwe9): daily counts of service requests whose complaint type starts with Noise, 2025-01-06T00:00:00 to 2025-12-28T23:59:59, grouped and ordered by day.",
+  "promptVisibility": "full_text",
+  "queries": [
+    {
+      "tool": "typedstandards.pin",
+      "operationType": "retrieve",
+      "arguments": {
+        "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json?$select=date_trunc_ymd(created_date)%20AS%20day,%20count(*)%20AS%20complaints&$where=starts_with(complaint_type,%20'Noise')%20AND%20created_date%20between%20'2025-01-06T00%3A00%3A00'%20and%20'2025-12-28T23%3A59%3A59'&$group=day&$order=day&$limit=1000",
+        "sha256": "61a434a1e5a0e2a957ae4c88c29f0aa757a3f9cc1322d8cd341421a94d28c300",
+        "bytes": 19635,
+        "httpStatus": 200,
+        "fetchedAt": "2026-12-19T20:51:26.495Z",
+        "rowsUpdatedAt": 1797647653
+      },
+      "datasetId": "erm2-nwe9"
+    }
+  ],
+  "dataSources": [
+    {
+      "sourceId": "nyc-open-data",
+      "catalogType": "socrata",
+      "portalUrl": "https://data.cityofnewyork.us",
+      "datasetId": "erm2-nwe9",
+      "datasetUrl": "https://data.cityofnewyork.us/d/erm2-nwe9",
+      "accessTimestamp": "2026-12-19T20:51:26.495Z"
+    }
+  ],
+  "cost": {
+    "model": "none"
+  },
+  "skillMetadata": {},
+  "trace": {},
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example"
+  },
+  "extensions": {
+    "org.typedstandards.notebook": {
+      "role": "retrieval"
+    }
+  }
+}
