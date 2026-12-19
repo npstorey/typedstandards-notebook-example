@@ -6,7 +6,7 @@
 <title>typedstandards-notebook-example</title>
 <style>
   body { font: 16px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
-  code { font-size: 0.9em; }
+  code { font-size: 0.9em; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -18,15 +18,57 @@
 Typed Standards host template. Each record's bundle carries the signed package,
 and any verifier can check it.</p>
 
-<p>The example's own records are not signed yet. Until they are, this site serves
-one placeholder record carried over from the host template.</p>
+<p>The question: <strong>how did weekly noise complaints to NYC's 311 move across 2025?</strong>
+The notebook answers it from one snapshot of the NYC Open Data portal's 311 Service Requests
+dataset (<code>erm2-nwe9</code>): the daily count of complaints whose type starts with
+<code>Noise</code>, from 2025-01-06 to 2025-12-28, summed into 51 Monday-to-Sunday weeks. The
+portal publishes the data; it has not reviewed anything here. The
+<a href="https://github.com/npstorey/typedstandards-notebook-example#readme">README</a> says how every number is recomputed.</p>
 
-<h2>Records</h2>
+<h2>Source files and the snapshot</h2>
 <ul>
   <li>
-    <strong>A first signed note</strong> (active, the host template's placeholder):
-    <a href="https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Ffirst-note.bundle.json">verify this record</a>,
-    <a href="bundles/first-note.bundle.json">the bundle</a>
+    <strong>The notebook</strong> (active): <a href="https://github.com/npstorey/typedstandards-notebook-example/blob/b3140a5ec3929915d930ceafcd9e3e51ca046e49/analysis/noise_weekly.py"><code>analysis/noise_weekly.py</code></a> at the analysis commit.
+    <a href="https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook.bundle.json">Verify this record</a>, <a href="bundles/notebook.bundle.json">the bundle</a>
+  </li>
+  <li>
+    <strong>The dashboard source</strong> (active): <a href="https://github.com/npstorey/typedstandards-notebook-example/blob/b3140a5ec3929915d930ceafcd9e3e51ca046e49/analysis/dashboard.vl.json"><code>analysis/dashboard.vl.json</code></a>, a Vega-Lite spec of the weekly series.
+    <a href="https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fdashboard.bundle.json">Verify this record</a>, <a href="bundles/dashboard.bundle.json">the bundle</a>
+  </li>
+  <li>
+    <strong>The chart</strong> (active): <a href="https://github.com/npstorey/typedstandards-notebook-example/blob/b3140a5ec3929915d930ceafcd9e3e51ca046e49/analysis/weekly.svg"><code>analysis/weekly.svg</code></a>.
+    <a href="https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fchart.bundle.json">Verify this record</a>, <a href="bundles/chart.bundle.json">the bundle</a>
+  </li>
+  <li>
+    <strong>The snapshot</strong> (active): <a href="https://github.com/npstorey/typedstandards-notebook-example/blob/b3140a5ec3929915d930ceafcd9e3e51ca046e49/analysis/data/noise-daily-2025.json"><code>analysis/data/noise-daily-2025.json</code></a>, what the portal served on 2026-12-19, signed with its retrieval pin.
+    <a href="https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fsnapshot.bundle.json">Verify this record</a>, <a href="bundles/snapshot.bundle.json">the bundle</a>
+  </li>
+</ul>
+
+<h2>Claims</h2>
+<ul>
+  <li>
+    <strong>The peak week</strong> (active): began on Monday 2025-01-06, with 31,282 complaints (<a href="https://github.com/npstorey/typedstandards-notebook-example/blob/21df2308af551041c7f967666add0289bad8b3e6/claims/peak-week-restated.md"><code>claims/peak-week-restated.md</code></a>).
+    <a href="https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week-restated.bundle.json">Verify this record</a>, <a href="bundles/claim-peak-week-restated.bundle.json">the bundle</a>
+  </li>
+  <li>
+    <strong>The low week</strong> (active): began on Monday 2025-02-10, with 9,000 complaints (<a href="https://github.com/npstorey/typedstandards-notebook-example/blob/21df2308af551041c7f967666add0289bad8b3e6/claims/low-week.md"><code>claims/low-week.md</code></a>).
+    <a href="https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-low-week.bundle.json">Verify this record</a>, <a href="bundles/claim-low-week.bundle.json">the bundle</a>
+  </li>
+  <li>
+    <strong>The total</strong> (active): across the 51 weeks is 803,385 complaints (<a href="https://github.com/npstorey/typedstandards-notebook-example/blob/21df2308af551041c7f967666add0289bad8b3e6/claims/total.md"><code>claims/total.md</code></a>).
+    <a href="https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-total.bundle.json">Verify this record</a>, <a href="bundles/claim-total.bundle.json">the bundle</a>
+  </li>
+</ul>
+<p>The peak-week claim is corroborated under a second key: the corroboration
+<code>755c53f387495ebefe4dee4887873b0ebc3bc0a9ea6d9b44da05171028273dfc</code>, signed by <code>did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT</code>, is served at
+<a href="attestations/claim-peak-week-restated-corroboration.json">attestations/claim-peak-week-restated-corroboration.json</a>. No verifier reads it from the bundle.</p>
+
+<h2>A withdrawn claim</h2>
+<ul>
+  <li>
+    <strong>The peak week, counted Sunday to Saturday</strong> (withdrawn): Withdrawn on purpose, to show the lifecycle: this claim counts weeks Sunday to Saturday, while the notebook sums Monday weeks, so its peak week (from Sunday 2025-11-30, 24,276 complaints) is not the notebook's. Restated by claim-peak-week-restated: the week from Monday 2025-01-06, 31,282 complaints.
+    <a href="https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week.bundle.json">Verify this record</a>, <a href="bundles/claim-peak-week.bundle.json">the bundle</a>
   </li>
 </ul>
 
@@ -34,6 +76,7 @@ one placeholder record carried over from the host template.</p>
 <ul>
   <li><a href="records.json">records.json</a>, the index</li>
   <li><a href=".well-known/typed-publisher.json">.well-known/typed-publisher.json</a>, the signing key</li>
+  <li><a href=".well-known/typed-host.json">.well-known/typed-host.json</a>, this host's declaration</li>
 </ul>
 </body>
 </html>

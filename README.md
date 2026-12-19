@@ -8,13 +8,13 @@ signed records from GitHub Pages through the
 [`@typedstandards/host-core`](https://www.npmjs.com/package/@typedstandards/host-core). It is
 served at `https://notebook.typedstandards.org`.
 
-<!-- P3b: the verifier badge for the notebook record goes here (`npx typedstandards-host links`). -->
+[![Verify this record with Typed Standards](https://typedstandards.org/badge/typed-standards-verify.svg)](<https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook.bundle.json>)
 
-**Status.** The analysis, its snapshot, the claims and the signing plan are in place; the owner
-has not signed them yet. Until the owner's two signing runs are committed, the site's one record
-is the host template's placeholder note, `records/first-note.md`, signed under the template's
-throwaway key, because host-core serves no host with zero records. The sections marked *to come*
-are filled from those runs.
+**Status.** The records are signed: eight records under the publisher's key
+(`did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr`), one of them withdrawn on purpose and restated, one corroboration under a second key,
+and the host's declaration. The host template's placeholder note is gone. The site goes live
+once Pages serves `docs/` at the custom domain; the second pin of the query is still to come
+([rerunning a pin](#rerunning-a-pin-against-a-moved-source)).
 
 ## The analysis
 
@@ -287,32 +287,63 @@ signed assertion no check recomputes.
 
 ## The pinned files
 
-*To come.*
+The three source records name the commit that added the analysis,
+[`b3140a5ec3929915d930ceafcd9e3e51ca046e49`](https://github.com/npstorey/typedstandards-notebook-example/commit/b3140a5ec3929915d930ceafcd9e3e51ca046e49), in `vcsRef`
+(`repoUrl`, `commitSha`, `path`). The snapshot, a retrieval record, names its source in its pin
+instead; the same commit added it. Each file's SHA-256 is the record's signed content hash;
+recompute it from the commit with `git show b3140a5ec392:<path> | shasum -a 256`.
 
-<!-- P3b, after signing: the analysis commit (b3140a5ec3929915d930ceafcd9e3e51ca046e49), and one
-     row per signed file: its path at the commit, its role, the record's name, and the file's
-     SHA-256, which a reader recomputes with `git show <commit>:<path> | shasum -a 256`. -->
+| Path at the commit | Role | Record | SHA-256 |
+|---|---|---|---|
+| `analysis/noise_weekly.py` | `analysis` | `notebook` | `3776e343bb68b22eb5ae812fb3f95106798319308ddafa2848c9e7ca514e3dcb` |
+| `analysis/dashboard.vl.json` | `dashboard-source` | `dashboard` | `b03d0e609a518296ad721a8c9972456371154aa68c54786979021f2ce532239f` |
+| `analysis/weekly.svg` | `graph-file` | `chart` | `a49accd6a495f532f0f6fda916ad3cf761b2be3627ba23289e44ea08c0dab113` |
+| `analysis/data/noise-daily-2025.json` | `retrieval` | `snapshot` | `61a434a1e5a0e2a957ae4c88c29f0aa757a3f9cc1322d8cd341421a94d28c300` |
+
+The claim files are not pinned to a commit; their content hashes are in the records' bundles, and
+`claims/` holds them as signed (added at `21df2308af55`).
 
 ## The mapping
 
-*To come.*
+The notebook's last cell states three findings with `mo.md`, from `findings(weekly_totals(daily))`.
+Each claim file states one, and a test recomputes its number from the snapshot.
 
-<!-- P3b, after signing: each claim the notebook states, the cell that states it, and the claim
-     record that carries it. -->
+| The notebook's finding | Claim file | Record |
+|---|---|---|
+| 1. The peak week began on Monday 2025-01-06, with 31,282 complaints. | `claims/peak-week-restated.md` | `claim-peak-week-restated` (restates `claim-peak-week`) |
+| 2. The low week began on Monday 2025-02-10, with 9,000 complaints. | `claims/low-week.md` | `claim-low-week` |
+| 3. The total across the 51 weeks is 803,385 complaints. | `claims/total.md` | `claim-total` |
+| (none: Sunday-to-Saturday weeks are not the notebook's) | `claims/peak-week.md` | `claim-peak-week`, withdrawn |
 
 ## The records
 
-*To come.*
+As `docs/records.json` lists them, each signed by `did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr`:
 
-<!-- P3b: one row per record: name, role, title, status (active or withdrawn, with the reason),
-     and its bundle. -->
+| Record | Role | What it is | Status | Bundle | Envelope hash |
+|---|---|---|---|---|---|
+| `notebook` | `analysis` | The Marimo notebook | active | [`bundles/notebook.bundle.json`](https://notebook.typedstandards.org/bundles/notebook.bundle.json) | `ccb94bf776f52cf89842a66792d6895b110ce24b6cebf50cde98517011c40182` |
+| `dashboard` | `dashboard-source` | The Vega-Lite spec | active | [`bundles/dashboard.bundle.json`](https://notebook.typedstandards.org/bundles/dashboard.bundle.json) | `f6df49cc64b92f13f5a54cbc15a0cb395c176f03d4c95c545592e0258331f372` |
+| `chart` | `graph-file` | The weekly chart | active | [`bundles/chart.bundle.json`](https://notebook.typedstandards.org/bundles/chart.bundle.json) | `9509b7e8df8a76bf579f27760d954398bbf6092589bf7a1fdad70d0ff3ad0a81` |
+| `snapshot` | `retrieval` | The portal's daily counts, as pinned | active | [`bundles/snapshot.bundle.json`](https://notebook.typedstandards.org/bundles/snapshot.bundle.json) | `71236bc650f6f87123e28175f16e8df8d6167c7044029cc7982c19b87620b9a0` |
+| `claim-peak-week` | `claim` | The peak week, Sunday weeks | withdrawn (reason below) | [`bundles/claim-peak-week.bundle.json`](https://notebook.typedstandards.org/bundles/claim-peak-week.bundle.json) | `2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e` |
+| `claim-peak-week-restated` | `claim` | The peak week, restated | active | [`bundles/claim-peak-week-restated.bundle.json`](https://notebook.typedstandards.org/bundles/claim-peak-week-restated.bundle.json) | `20ddce7088e2ea4748c2fa4cf5623c1fbd602cfec2f7eb1e78f9b9be58b7f5e7` |
+| `claim-low-week` | `claim` | The low week | active | [`bundles/claim-low-week.bundle.json`](https://notebook.typedstandards.org/bundles/claim-low-week.bundle.json) | `003970cb04438549421e7bd79cf4725a6c5b436db57ad1c0799c30fc4a8c73c2` |
+| `claim-total` | `claim` | The total | active | [`bundles/claim-total.bundle.json`](https://notebook.typedstandards.org/bundles/claim-total.bundle.json) | `76e97c6429770baf9f96df0fda14288aa5f47dd9240ad4a2dff6ed0ff70d89ad` |
+
+`claim-peak-week` is withdrawn under the publisher's key (`records/claim-peak-week.withdrawal.json`,
+carried in its bundle's `lifecycleAttestations`), with this reason:
+
+> Withdrawn on purpose, to show the lifecycle: this claim counts weeks Sunday to Saturday, while the notebook sums Monday weeks, so its peak week (from Sunday 2025-11-30, 24,276 complaints) is not the notebook's. Restated by claim-peak-week-restated: the week from Monday 2025-01-06, 31,282 complaints.
+
+The host's declaration, `records/host-declaration.signed.json` (envelope hash
+`1860ca2e6a8b2635910b4e2d36c4926ecf2012e9a1790304029f9416284d7579`), is served at
+`https://notebook.typedstandards.org/.well-known/typed-host.json` ([declaring this host](#declaring-this-host)).
 
 ## The corroboration
 
-*To come.*
-
-<!-- P3b: the corroboration's target, its nodeId, its signer's did:key (not the publisher's), and
-     the paths docs/attestations/<name>.json and docs/attestations/<name>.attest-stderr.txt. -->
+| Target | nodeId | Signer | Files |
+|---|---|---|---|
+| `claim-peak-week-restated` | `755c53f387495ebefe4dee4887873b0ebc3bc0a9ea6d9b44da05171028273dfc` | `did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT` (the corroborator's key, not the publisher's) | `docs/attestations/claim-peak-week-restated-corroboration.json`, `docs/attestations/claim-peak-week-restated-corroboration.attest-stderr.txt` |
 
 The corroboration is signed with `attest` under the corroborator's key. `attest` checks the node
 offline before it prints it (`checkAttestationNode`), and the signing script keeps what it
@@ -374,18 +405,43 @@ To be listed again, sign a new declaration.
 
 *To come.*
 
-<!-- P3b: the date, the URL, the digest the record signed, and the digest a rerun of
-     typedstandards.pin read from the live source after it moved: a different digest, read as a
-     different retrieval, not as a broken record. -->
+<!-- P3b, not before 2026-12-20T16:51Z (about 20 hours after the first pin): the date, the URL,
+     the digest the record signed, and the digest a rerun of typedstandards.pin read from the live
+     source: a different digest, read as a different retrieval, not as a broken record. If the
+     digest matches, the D19 fallback: a second query whose window ends in the current week. -->
 
 ## The served URLs and the badge
 
-*To come.*
+Under `https://notebook.typedstandards.org`, once Pages serves `docs/`:
 
-<!-- P3b: the table of served URLs under https://notebook.typedstandards.org (each bundle,
-     records.json, .well-known/typed-publisher.json), the verifier link and badge snippets from
-     `npx typedstandards-host links`, and the cross-origin check:
-     curl -sI -H 'Origin: https://typedstandards.org' "<url>" | grep -i '^access-control-allow-origin' -->
+| Record | Bundle | Verifier |
+|---|---|---|
+| `notebook` | https://notebook.typedstandards.org/bundles/notebook.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook.bundle.json) |
+| `dashboard` | https://notebook.typedstandards.org/bundles/dashboard.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fdashboard.bundle.json) |
+| `chart` | https://notebook.typedstandards.org/bundles/chart.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fchart.bundle.json) |
+| `snapshot` | https://notebook.typedstandards.org/bundles/snapshot.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fsnapshot.bundle.json) |
+| `claim-peak-week` | https://notebook.typedstandards.org/bundles/claim-peak-week.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week.bundle.json) |
+| `claim-peak-week-restated` | https://notebook.typedstandards.org/bundles/claim-peak-week-restated.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week-restated.bundle.json) |
+| `claim-low-week` | https://notebook.typedstandards.org/bundles/claim-low-week.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-low-week.bundle.json) |
+| `claim-total` | https://notebook.typedstandards.org/bundles/claim-total.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-total.bundle.json) |
+
+The index is `https://notebook.typedstandards.org/records.json`, the key registry `https://notebook.typedstandards.org/.well-known/typed-publisher.json`, the
+declaration `https://notebook.typedstandards.org/.well-known/typed-host.json`, and the corroboration
+`https://notebook.typedstandards.org/attestations/claim-peak-week-restated-corroboration.json`.
+
+`npx typedstandards-host links` prints each record's URL, verifier link and badge, as HTML and as
+Markdown. The notebook's badge, at the top of this README:
+
+```md
+[![Verify this record with Typed Standards](https://typedstandards.org/badge/typed-standards-verify.svg)](<https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook.bundle.json>)
+```
+
+The browser verifier fetches a bundle from another origin, so each URL must answer with
+`Access-Control-Allow-Origin`. GitHub Pages sends `*`; check it once the site is live:
+
+```sh
+curl -sI -H 'Origin: https://typedstandards.org' "https://notebook.typedstandards.org/bundles/notebook.bundle.json" | grep -i '^access-control-allow-origin'
+```
 
 ## What the records prove
 
