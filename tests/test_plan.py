@@ -147,10 +147,6 @@ def test_the_lifecycle_reads_as_the_plan_states_it(signed: tuple[Path, str, str]
     assert read(repo, "host-policy.json")["signer"] == publisher
     assert [k["kid"] for k in read(repo, "docs/.well-known/typed-publisher.json")["keys"]] == [publisher]
 
-    # The template's placeholder is gone from what is served.
-    assert "first-note" not in {r["name"] for r in read(repo, "host.json")["records"]}
-    assert not (repo / "docs" / "bundles" / "first-note.bundle.json").exists()
-
 
 def test_the_corroboration_is_signed_by_a_second_key(signed: tuple[Path, str, str]) -> None:
     repo, _, corroborator = signed

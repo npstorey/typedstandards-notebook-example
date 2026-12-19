@@ -1,5 +1,5 @@
 {
-  "$comment": "The display policy: which records a page shows, and as what. It is this host's own rule, not signed and not verified. Every rule names its statuses, so a status no rule names is refused. The roles are the ones scripts/sign_records.py writes under each record's extensions.role. scripts/sign_records.py sets signer to the one did:key the served records carry; until the example's own records are signed, that is the host template's placeholder key.",
+  "$comment": "The display policy: which records a page shows, and as what. It is this host's own rule, not signed and not verified. Every rule names its statuses, so a status no rule names is refused. The roles are the ones scripts/sign_records.py writes under each record's extensions.role. scripts/sign_records.py sets signer to the one did:key the served records carry: the publisher's key.",
   "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
   "type": "content/analysis/v1",
   "display": [
@@ -34,16 +34,6 @@
         ]
       },
       "as": "claim"
-    },
-    {
-      "$comment": "The host template's placeholder note, until the example's own records replace it.",
-      "status": "active",
-      "extensions": {
-        "role": [
-          "note"
-        ]
-      },
-      "as": "current"
     },
     {
       "$comment": "A withdrawn record of any role stays listed, marked withdrawn.",

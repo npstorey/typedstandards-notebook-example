@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 import secrets
+import shutil
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
@@ -42,7 +43,17 @@ NOTEBOOK = {
 NAMES = ["analysis", "table", "claim-1", "claim-1-restated"]
 
 
+def clear_committed_outputs(repo: Path) -> None:
+    """Remove the committed plan's signing outputs from the copy, which a synthetic plan does not
+    hold; its served bundles stay, so a run shows that it removes the ones its plan does not list."""
+    for path in (repo / "records").glob("*.json"):
+        path.unlink()
+    shutil.rmtree(repo / "docs" / "attestations", ignore_errors=True)
+    (repo / sign_records.DECLARATION_SERVED).unlink(missing_ok=True)
+
+
 def write_synthetic_plan(repo: Path) -> dict[str, Any]:
+    clear_committed_outputs(repo)
     work = repo / "work"
     work.mkdir()
     (work / "analysis.ipynb").write_text(json.dumps(NOTEBOOK, indent=1) + "\n", encoding="utf-8")
@@ -184,7 +195,8 @@ def test_live_run_signs_rebuilds_and_passes_check_and_verify(
     assert index["claim-1"]["withdrawn"]["reason"].startswith("The count was wrong")
     assert {index[n]["status"] for n in NAMES if n != "claim-1"} == {"active"}
     assert index["analysis"]["extensions"]["role"] == "analysis"
-    assert not (repo / "docs" / "bundles" / "first-note.bundle.json").exists()
+    # The committed plan's bundles, which this plan does not list, are no longer served.
+    assert not (repo / "docs" / "bundles" / "notebook.bundle.json").exists()
     assert read(repo, "host-policy.json")["signer"] == signed["analysis"]["package"]["signer"]["identifier"]
 
     checked = host(repo, "check")

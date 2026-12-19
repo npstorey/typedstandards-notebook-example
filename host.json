@@ -6,7 +6,7 @@
     "$comment": "This example's own statement about the signing key of the records it serves, served at https://notebook.typedstandards.org/.well-known/typed-publisher.json. The key is a pseudonymous did:key; this statement does not say who holds it. This registry is not a Typed Standards record, and not an endorsement by the Typed Standards specification or by typedstandards.org, although this host is a subdomain of it. activatedAt is the earliest createdAt among the records this host serves, as the signer states it."
   },
   "index": {
-    "$comment": "The records this example serves. Until its own records are signed, it serves one: the host template's placeholder note, signed under the template's throwaway key."
+    "$comment": "The records this example serves: an analysis of weekly 311 noise complaints across 2025 (the notebook, its dashboard source and chart, the snapshot it reads, and four claims, one withdrawn on purpose and restated), all signed by the publisher's key. scripts/sign_records.py writes them from signing-plan.json."
   },
   "records": [
     {
