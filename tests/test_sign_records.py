@@ -41,6 +41,13 @@ NOTEBOOK = {
     "nbformat_minor": 5,
 }
 NAMES = ["analysis", "table", "claim-1", "claim-1-restated"]
+#: A claim's step: the count, run over the snapshot.
+CLAIM_STEP = {
+    "tool": "work/count.py",
+    "operationType": "run",
+    "arguments": {"command": "python work/count.py work/table.csv"},
+    "inputs": ["work/table.csv"],
+}
 
 
 def clear_committed_outputs(repo: Path) -> None:
@@ -82,6 +89,17 @@ def write_synthetic_plan(repo: Path) -> dict[str, Any]:
                     "commitSha": "0123456789abcdef0123456789abcdef01234567",
                     "path": "analysis.ipynb",
                 },
+                "steps": [
+                    {
+                        "tool": "git",
+                        "operationType": "retrieve",
+                        "arguments": {
+                            "repoUrl": "https://git.example.com/example/analysis",
+                            "commitSha": "0123456789abcdef0123456789abcdef01234567",
+                        },
+                        "inputs": ["work/analysis.ipynb"],
+                    }
+                ],
             },
             {
                 "name": "table",
@@ -97,6 +115,7 @@ def write_synthetic_plan(repo: Path) -> dict[str, Any]:
                 "title": "A claim",
                 "file": "work/claim-1.md",
                 "prompt": "Sign the claim.",
+                "steps": [CLAIM_STEP],
                 "withdraw": {"reason": "The count was wrong: the table has two rows. Restated as claim-1-restated."},
             },
             {
@@ -105,6 +124,7 @@ def write_synthetic_plan(repo: Path) -> dict[str, Any]:
                 "title": "A claim, restated",
                 "file": "work/claim-1-restated.md",
                 "prompt": "Sign the restated claim.",
+                "steps": [CLAIM_STEP],
                 "restates": "claim-1",
             },
         ],
@@ -184,6 +204,15 @@ def test_live_run_signs_rebuilds_and_passes_check_and_verify(
     assert len({s["package"]["signer"]["identifier"] for s in signed.values()}) == 1
     assert signed["analysis"]["package"]["vcsRef"]["commitSha"] == "0123456789abcdef0123456789abcdef01234567"
     assert signed["table"]["package"]["queries"][0]["arguments"]["url"] == "https://data.example.org/table.csv"
+    # Every record: at least one queries entry naming its program, and the empty OTel-shaped trace.
+    for name in NAMES:
+        assert signed[name]["package"]["queries"] and signed[name]["package"]["trace"] == {"resourceSpans": []}
+    (step,) = signed["claim-1"]["package"]["queries"]
+    assert step["tool"] == "work/count.py" and step["operationType"] == "run"
+    assert step["arguments"] == {
+        "command": "python work/count.py work/table.csv",
+        "inputs": [{"path": "work/table.csv", "sha256": hashlib.sha256(CSV).hexdigest()}],
+    }
     assert signed["claim-1"]["package"]["extensions"] == {"org.typedstandards.notebook": {"role": "claim"}}
     restated = signed["claim-1-restated"]["package"]
     assert restated["extensions"]["org.typedstandards.notebook"]["restates"] == signed["claim-1"]["envelopeHash"]
@@ -393,4 +422,51 @@ def test_a_signed_file_with_carriage_returns_is_not_refused_on_a_later_run(
     code, out = run(repo, "publisher", capsys)
     assert code == 0, out
     assert "nothing to sign" in out and "nothing written" in out
+    assert tree_digest(repo) == before
+
+
+def test_a_record_with_no_steps_and_no_pins_is_refused(
+    repo: Path, use_fresh_seed: Callable[[], None], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The scripted-recomputation profile needs at least one queries entry (spec §8.7.5 item 7)."""
+    plan = write_synthetic_plan(repo)
+    del plan["records"][2]["steps"]
+    (repo / "signing-plan.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    use_fresh_seed()
+    before = tree_digest(repo)
+    code, out = run(repo, "publisher", capsys)
+    assert code == 1
+    assert "record claim-1 has no steps and no pins" in out and "§8.7.5 item 7" in out
+    assert tree_digest(repo) == before
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"inputs": []}, "inputs must be a non-empty list of paths"),
+        ({"tool": ""}, "tool must be a non-empty string"),
+        ({"arguments": {"inputs": []}}, "arguments must be an object without inputs"),
+        ({"colour": "blue"}, "unknown key(s) colour"),
+    ],
+    ids=["no-inputs", "no-tool", "inputs-in-arguments", "unknown-key"],
+)
+def test_a_malformed_step_is_refused(
+    repo: Path, no_seed: None, capsys: pytest.CaptureFixture[str], change: dict[str, Any], message: str
+) -> None:
+    plan = write_synthetic_plan(repo)
+    plan["records"][2]["steps"] = [{**CLAIM_STEP, **change}]
+    (repo / "signing-plan.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    code, out = run(repo, "publisher", capsys)
+    assert code == 2 and message in out, out
+
+
+def test_a_step_input_that_does_not_exist_is_refused(
+    repo: Path, no_seed: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    plan = write_synthetic_plan(repo)
+    plan["records"][2]["steps"] = [{**CLAIM_STEP, "inputs": ["work/missing.csv"]}]
+    (repo / "signing-plan.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    before = tree_digest(repo)
+    code, out = run(repo, "publisher", capsys)
+    assert code == 1 and "the input work/missing.csv of step work/count.py does not exist" in out, out
     assert tree_digest(repo) == before

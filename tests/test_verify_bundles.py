@@ -37,7 +37,8 @@ def test_a_bundle_altered_by_one_byte_fails_and_is_named(repo: Path, capsys: pyt
     assert code != 0
     failed = [line for line in lines if line.startswith("FAILED ")]
     assert len(failed) == 1 and "claim-total" in failed[0] and "bundles/claim-total.bundle.json" in failed[0]
-    assert len([line for line in lines if line.startswith("ok ") and line.endswith(".bundle.json")]) == 7
+    listed = len(json.loads((repo / "docs" / "records.json").read_text(encoding="utf-8"))["records"])
+    assert len([line for line in lines if line.startswith("ok ") and line.endswith(".bundle.json")]) == listed - 1
 
 
 def test_an_index_with_no_records_fails(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:

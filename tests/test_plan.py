@@ -60,12 +60,17 @@ KEPT = [
 
 def first_signing_plan() -> dict[str, Any]:
     """The plan as the owner's first runs signed it: without the replacements, the re-signing's
-    withdrawals, and the corroborations of a replacement."""
+    withdrawals, and the corroborations of a replacement; a record with no steps and no pins gets a
+    stand-in step."""
     plan = copy.deepcopy(PLAN)
     plan["records"] = [r for r in plan["records"] if r["name"] not in REPLACEMENT.values()]
     for record in plan["records"]:
         if record["name"] in RESIGNED:
             del record["withdraw"]
+        if not record.get("steps") and not record.get("pins"):
+            # The owner's first runs signed these with queries [], which the script now refuses; the
+            # copy's first signing records a stand-in step instead. The re-signing is what is tested.
+            record["steps"] = [{"tool": "tests/test_plan.py", "operationType": "stand-in", "inputs": [record["file"]]}]
     plan["corroborations"] = [c for c in plan["corroborations"] if c["target"] not in REPLACEMENT.values()]
     return plan
 

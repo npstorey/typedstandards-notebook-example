@@ -1,5 +1,5 @@
 {
-  "$comment": "What scripts/sign_records.py signs: the README's 'The signing plan' describes every field. The three source files are signed at the commit that added the analysis (vcsRef); the snapshot is signed with its retrieval pin; each claim is its own file under claims/. claim-peak-week is withdrawn on purpose, to show the lifecycle, and restated.",
+  "$comment": "What scripts/sign_records.py signs: the README's 'The signing plan' describes every field. The three source files are signed at the commit that added the analysis (vcsRef); the snapshot is signed with its retrieval pin; each claim is its own file under claims/. claim-peak-week is withdrawn on purpose, to show the lifecycle, and restated. The other seven records of the first signing were signed with queries and trace nonconformant to the scripted-recomputation profile (spec §8.7.5 item 7): each is withdrawn, and restated by a record named <name>-v2 over the same file, whose steps and pins record how the file came to be.",
   "producerProfile": "scripted-recomputation/notebook-example",
   "captureMethod": "script-run",
   "publisher": {
@@ -26,7 +26,7 @@
     {
       "name": "notebook",
       "role": "analysis",
-      "title": "The notebook: weekly 311 noise complaints across 2025",
+      "title": "The notebook: weekly 311 noise complaints across 2025 (first signing, withdrawn)",
       "file": "analysis/noise_weekly.py",
       "prompt": "Sign the Marimo notebook analysis/noise_weekly.py as the file at the commit that added the analysis.",
       "summary": "A Marimo notebook that sums the snapshot's daily counts of 311 noise complaints into 51 Monday weeks of 2025, states three claims and writes the chart and the Vega-Lite spec.",
@@ -34,36 +34,45 @@
         "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
         "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
         "path": "analysis/noise_weekly.py"
+      },
+      "withdraw": {
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by notebook-v2, whose queries record the file read from this repository at the analysis commit."
       }
     },
     {
       "name": "dashboard",
       "role": "dashboard-source",
-      "title": "The dashboard source: a Vega-Lite spec of the weekly series",
+      "title": "The dashboard source: a Vega-Lite spec of the weekly series (first signing, withdrawn)",
       "file": "analysis/dashboard.vl.json",
       "prompt": "Sign the Vega-Lite spec analysis/dashboard.vl.json, which the notebook writes, as the file at the commit that added the analysis.",
       "vcsRef": {
         "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
         "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
         "path": "analysis/dashboard.vl.json"
+      },
+      "withdraw": {
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by dashboard-v2, whose queries record the notebook's run over the snapshot, which wrote it."
       }
     },
     {
       "name": "chart",
       "role": "graph-file",
-      "title": "The chart: 311 noise complaints per week, 2025",
+      "title": "The chart: 311 noise complaints per week, 2025 (first signing, withdrawn)",
       "file": "analysis/weekly.svg",
       "prompt": "Sign the chart analysis/weekly.svg, which the notebook writes, as the file at the commit that added the analysis.",
       "vcsRef": {
         "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
         "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
         "path": "analysis/weekly.svg"
+      },
+      "withdraw": {
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by chart-v2, whose queries record the notebook's run over the snapshot, which wrote it."
       }
     },
     {
       "name": "snapshot",
       "role": "retrieval",
-      "title": "The snapshot: daily 311 noise complaints, 2025-01-06 to 2025-12-28",
+      "title": "The snapshot: daily 311 noise complaints, 2025-01-06 to 2025-12-28 (first signing, withdrawn)",
       "file": "analysis/data/noise-daily-2025.json",
       "prompt": "Sign the snapshot typedstandards.pin saved from one SoQL query to the NYC Open Data portal (dataset erm2-nwe9): daily counts of service requests whose complaint type starts with Noise, 2025-01-06T00:00:00 to 2025-12-28T23:59:59, grouped and ordered by day.",
       "pins": [
@@ -78,7 +87,10 @@
           "datasetUrl": "https://data.cityofnewyork.us/d/erm2-nwe9",
           "accessTimestamp": "2026-12-19T20:51:26.495Z"
         }
-      ]
+      ],
+      "withdraw": {
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with its retrieval pin in queries and trace {}. Its file is unchanged. Restated by snapshot-v2, whose queries record its retrieval pin."
+      }
     },
     {
       "name": "claim-peak-week",
@@ -93,30 +105,218 @@
     {
       "name": "claim-peak-week-restated",
       "role": "claim",
-      "title": "The peak week, restated (Monday weeks)",
+      "title": "The peak week, restated (Monday weeks; first signing, withdrawn)",
       "file": "claims/peak-week-restated.md",
       "prompt": "Sign the claim claims/peak-week-restated.md, which restates claim-peak-week with the notebook's Monday weeks.",
-      "restates": "claim-peak-week"
+      "restates": "claim-peak-week",
+      "withdraw": {
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by claim-peak-week-restated-v2, whose queries record the notebook's call over the snapshot whose result it states."
+      }
     },
     {
       "name": "claim-low-week",
       "role": "claim",
-      "title": "The low week",
+      "title": "The low week (first signing, withdrawn)",
       "file": "claims/low-week.md",
-      "prompt": "Sign the claim claims/low-week.md."
+      "prompt": "Sign the claim claims/low-week.md.",
+      "withdraw": {
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by claim-low-week-v2, whose queries record the notebook's call over the snapshot whose result it states."
+      }
     },
     {
       "name": "claim-total",
       "role": "claim",
+      "title": "The total across the 51 weeks (first signing, withdrawn)",
+      "file": "claims/total.md",
+      "prompt": "Sign the claim claims/total.md.",
+      "withdraw": {
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by claim-total-v2, whose queries record the notebook's call over the snapshot whose result it states."
+      }
+    },
+    {
+      "name": "notebook-v2",
+      "role": "analysis",
+      "title": "The notebook: weekly 311 noise complaints across 2025",
+      "file": "analysis/noise_weekly.py",
+      "prompt": "Sign the Marimo notebook analysis/noise_weekly.py as the file at the commit that added the analysis. It restates notebook, which was signed without the queries entry and trace the scripted-recomputation profile requires.",
+      "summary": "A Marimo notebook that sums the snapshot's daily counts of 311 noise complaints into 51 Monday weeks of 2025, states three claims and writes the chart and the Vega-Lite spec.",
+      "vcsRef": {
+        "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
+        "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
+        "path": "analysis/noise_weekly.py"
+      },
+      "steps": [
+        {
+          "tool": "git",
+          "operationType": "retrieve",
+          "arguments": {
+            "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
+            "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
+            "path": "analysis/noise_weekly.py"
+          },
+          "inputs": [
+            "analysis/noise_weekly.py"
+          ]
+        }
+      ],
+      "restates": "notebook"
+    },
+    {
+      "name": "dashboard-v2",
+      "role": "dashboard-source",
+      "title": "The dashboard source: a Vega-Lite spec of the weekly series",
+      "file": "analysis/dashboard.vl.json",
+      "prompt": "Sign the Vega-Lite spec analysis/dashboard.vl.json, which the notebook writes, as the file at the commit that added the analysis. It restates dashboard, which was signed without the queries entry and trace the scripted-recomputation profile requires.",
+      "summary": "A Vega-Lite spec of the 51 Monday-week totals of 311 noise complaints in 2025, written by the notebook's run over the snapshot.",
+      "vcsRef": {
+        "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
+        "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
+        "path": "analysis/dashboard.vl.json"
+      },
+      "steps": [
+        {
+          "tool": "analysis/noise_weekly.py",
+          "operationType": "run",
+          "arguments": {
+            "command": "uv run analysis/noise_weekly.py"
+          },
+          "inputs": [
+            "analysis/noise_weekly.py",
+            "analysis/data/noise-daily-2025.json"
+          ]
+        }
+      ],
+      "restates": "dashboard"
+    },
+    {
+      "name": "chart-v2",
+      "role": "graph-file",
+      "title": "The chart: 311 noise complaints per week, 2025",
+      "file": "analysis/weekly.svg",
+      "prompt": "Sign the chart analysis/weekly.svg, which the notebook writes, as the file at the commit that added the analysis. It restates chart, which was signed without the queries entry and trace the scripted-recomputation profile requires.",
+      "summary": "An SVG chart of the 51 Monday-week totals of 311 noise complaints in 2025, written by the notebook's run over the snapshot.",
+      "vcsRef": {
+        "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
+        "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
+        "path": "analysis/weekly.svg"
+      },
+      "steps": [
+        {
+          "tool": "analysis/noise_weekly.py",
+          "operationType": "run",
+          "arguments": {
+            "command": "uv run analysis/noise_weekly.py"
+          },
+          "inputs": [
+            "analysis/noise_weekly.py",
+            "analysis/data/noise-daily-2025.json"
+          ]
+        }
+      ],
+      "restates": "chart"
+    },
+    {
+      "name": "snapshot-v2",
+      "role": "retrieval",
+      "title": "The snapshot: daily 311 noise complaints, 2025-01-06 to 2025-12-28",
+      "file": "analysis/data/noise-daily-2025.json",
+      "prompt": "Sign the snapshot typedstandards.pin saved from one SoQL query to the NYC Open Data portal (dataset erm2-nwe9): daily counts of service requests whose complaint type starts with Noise, 2025-01-06T00:00:00 to 2025-12-28T23:59:59, grouped and ordered by day. It restates snapshot, which was signed without the queries entry and trace the scripted-recomputation profile requires.",
+      "summary": "The portal's daily counts of 311 service requests whose complaint type starts with Noise, 2025-01-06 to 2025-12-28: 357 rows, as typedstandards.pin fetched them on 2026-12-19.",
+      "pins": [
+        "analysis/data/noise-daily-2025.json.pin.json"
+      ],
+      "dataSources": [
+        {
+          "sourceId": "nyc-open-data",
+          "catalogType": "socrata",
+          "portalUrl": "https://data.cityofnewyork.us",
+          "datasetId": "erm2-nwe9",
+          "datasetUrl": "https://data.cityofnewyork.us/d/erm2-nwe9",
+          "accessTimestamp": "2026-12-19T20:51:26.495Z"
+        }
+      ],
+      "restates": "snapshot"
+    },
+    {
+      "name": "claim-peak-week-restated-v2",
+      "role": "claim",
+      "title": "The peak week, restated (Monday weeks)",
+      "file": "claims/peak-week-restated.md",
+      "prompt": "Sign the claim claims/peak-week-restated.md, which restates claim-peak-week with the notebook's Monday weeks. It restates claim-peak-week-restated, which was signed without the queries entry and trace the scripted-recomputation profile requires.",
+      "summary": "The week with the most noise complaints, counting Monday weeks: from Monday 2025-01-06, 31,282.",
+      "steps": [
+        {
+          "tool": "analysis/noise_weekly.py",
+          "operationType": "call",
+          "arguments": {
+            "call": "weekly_totals(load_daily(path))",
+            "path": "analysis/data/noise-daily-2025.json"
+          },
+          "inputs": [
+            "analysis/noise_weekly.py",
+            "analysis/data/noise-daily-2025.json"
+          ]
+        }
+      ],
+      "restates": "claim-peak-week-restated"
+    },
+    {
+      "name": "claim-low-week-v2",
+      "role": "claim",
+      "title": "The low week",
+      "file": "claims/low-week.md",
+      "prompt": "Sign the claim claims/low-week.md. It restates claim-low-week, which was signed without the queries entry and trace the scripted-recomputation profile requires.",
+      "summary": "The week with the fewest noise complaints, counting Monday weeks: from Monday 2025-02-10, 9,000.",
+      "steps": [
+        {
+          "tool": "analysis/noise_weekly.py",
+          "operationType": "call",
+          "arguments": {
+            "call": "weekly_totals(load_daily(path))",
+            "path": "analysis/data/noise-daily-2025.json"
+          },
+          "inputs": [
+            "analysis/noise_weekly.py",
+            "analysis/data/noise-daily-2025.json"
+          ]
+        }
+      ],
+      "restates": "claim-low-week"
+    },
+    {
+      "name": "claim-total-v2",
+      "role": "claim",
       "title": "The total across the 51 weeks",
       "file": "claims/total.md",
-      "prompt": "Sign the claim claims/total.md."
+      "prompt": "Sign the claim claims/total.md. It restates claim-total, which was signed without the queries entry and trace the scripted-recomputation profile requires.",
+      "summary": "The total of noise complaints across the 51 Monday weeks of 2025: 803,385.",
+      "steps": [
+        {
+          "tool": "analysis/noise_weekly.py",
+          "operationType": "call",
+          "arguments": {
+            "call": "findings(weekly_totals(load_daily(path)))[\"total\"]",
+            "path": "analysis/data/noise-daily-2025.json"
+          },
+          "inputs": [
+            "analysis/noise_weekly.py",
+            "analysis/data/noise-daily-2025.json"
+          ]
+        }
+      ],
+      "restates": "claim-total"
     }
   ],
   "corroborations": [
     {
       "name": "claim-peak-week-restated-corroboration",
       "target": "claim-peak-week-restated",
+      "scope": "The restated peak week and its count: the week from Monday 2025-01-06, 31,282 complaints.",
+      "reasoning": "Recomputed from the snapshot analysis/data/noise-daily-2025.json with the notebook's weekly_totals at commit b3140a5ec3929915d930ceafcd9e3e51ca046e49: the largest of the 51 Monday-week sums."
+    },
+    {
+      "name": "claim-peak-week-restated-v2-corroboration",
+      "target": "claim-peak-week-restated-v2",
       "scope": "The restated peak week and its count: the week from Monday 2025-01-06, 31,282 complaints.",
       "reasoning": "Recomputed from the snapshot analysis/data/noise-daily-2025.json with the notebook's weekly_totals at commit b3140a5ec3929915d930ceafcd9e3e51ca046e49: the largest of the 51 Monday-week sums."
     }
