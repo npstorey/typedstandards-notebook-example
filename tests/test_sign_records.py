@@ -374,3 +374,23 @@ def test_the_declarations_name_is_reserved(repo: Path, no_seed: None, capsys: py
     (repo / "signing-plan.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
     code, out = run(repo, "publisher", capsys)
     assert code == 2 and "host-declaration" in out
+
+
+def test_a_signed_file_with_carriage_returns_is_not_refused_on_a_later_run(
+    repo: Path, use_fresh_seed: Callable[[], None], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """raw-bytes/v1 signs the file's bytes as they are: a later run compares them as signed, so a
+    CRLF or a lone CR in a signed file is not read as a change (F4)."""
+    write_synthetic_plan(repo)
+    (repo / "work" / "claim-1-restated.md").write_bytes(b"# A claim, restated\r\n\r\nThe table has two rows.\rEnd.\n")
+    use_fresh_seed()
+    code, out = run(repo, "publisher", capsys)
+    assert code == 0, out
+    assert read(repo, "records/claim-1-restated.signed.json")["package"]["output"] == (
+        "# A claim, restated\r\n\r\nThe table has two rows.\rEnd.\n"
+    )
+    before = tree_digest(repo)
+    code, out = run(repo, "publisher", capsys)
+    assert code == 0, out
+    assert "nothing to sign" in out and "nothing written" in out
+    assert tree_digest(repo) == before
