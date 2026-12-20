@@ -60,8 +60,9 @@ comment.
 - `scripts/sign_records.py` signs through `typedstandards.sign`, `declare`, `withdraw` and
   `attest`; the CLI reads the seed from the environment it inherits. No file under `scripts/` or `tests/` names that
   variable, passes `env=` to a child process, or changes `os.environ`, with one exception:
-  `tests/conftest.py` sets a throwaway seed (32 bytes from `secrets`, generated for one test and
-  discarded) with `monkeypatch.setenv`, and unsets it with `monkeypatch.delenv`.
+  `tests/conftest.py` sets a throwaway seed (32 bytes from `secrets`, generated for one test, or
+  for one test module's signed copy, and discarded) with `monkeypatch.setenv`, and unsets it with
+  `monkeypatch.delenv`.
   `tests/test_guards.py` enforces this, and fails on planted offenders.
 - A test may sign a synthetic record under such a seed, as the wrapper's own tests do. No test
   writes a seed to disk or prints one, and a failing test prints no environment value.
