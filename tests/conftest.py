@@ -56,6 +56,21 @@ def use_fresh_seed(monkeypatch: pytest.MonkeyPatch) -> Callable[[], None]:
 
 
 @pytest.fixture
+def use_seed(monkeypatch: pytest.MonkeyPatch) -> Callable[[str], None]:
+    """Set the throwaway seed kept for one role ("publisher", "corroborator") in the environment the
+    CLI inherits: generated on the role's first use, set again on each later use, and discarded
+    with the test. A test that signs in several runs under one key uses it."""
+    seeds: dict[str, str] = {}
+
+    def use(role: str) -> None:
+        if role not in seeds:
+            seeds[role] = base64.b64encode(secrets.token_bytes(32)).decode()
+        monkeypatch.setenv("TYPEDSTANDARDS_SIGNING_SEED_B64", seeds[role])
+
+    return use
+
+
+@pytest.fixture
 def no_seed(monkeypatch: pytest.MonkeyPatch) -> None:
     """Make sure the seed's variable is unset."""
     monkeypatch.delenv("TYPEDSTANDARDS_SIGNING_SEED_B64", raising=False)

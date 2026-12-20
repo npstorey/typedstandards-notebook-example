@@ -1,15 +1,26 @@
 """The committed signing plan, signed end to end under throwaway seeds in a copy of the repository.
 
-Both modes run on the plan as committed, each under its own seed from conftest's ``use_fresh_seed``;
-anything already signed is removed from the copy first, so the test signs the whole plan whether or
-not the owner has signed it. Then host-core's build, check and verify, display.mjs and
-scripts/verify_bundles.py all pass on the copy, the lifecycle reads as the plan states it, and the
-host's declaration verifies and passes the publisher index's offline listing rules.
+The copy is signed as the owner signed the repository, in two rounds, each under the same two
+seeds from conftest's ``use_seed``, one for the publisher and one for the corroborator. Anything
+already signed is removed from the copy first, so the test signs the whole plan whether or not the
+owner has signed it.
+
+- **The first signing**: the plan without the re-signing (``first_signing_plan``): the records,
+  claim-peak-week's withdrawal on purpose and its restatement, and the first corroboration.
+- **The re-signing**: the plan as committed, which withdraws each record that was signed
+  nonconformant to its profile (spec §8.7.5 item 7) and signs a replacement that restates it, and
+  corroborates the replacement of the restated claim.
+
+Then host-core's build, check and verify, display.mjs and scripts/verify_bundles.py all pass on
+the copy, the lifecycle reads as the plan states it, and the host's declaration verifies and passes
+the publisher index's offline listing rules.
 """
 
 from __future__ import annotations
 
+import copy
 import json
+import re
 import shutil
 import subprocess
 from collections.abc import Callable
@@ -30,14 +41,48 @@ REGISTRY_URL = f"{ORIGIN}/.well-known/typed-publisher.json"
 INDEX_ORIGIN = "https://typedstandards.org"
 SIGNED_SUFFIXES = (".input.json", ".signed.json", ".withdraw-input.json", ".withdrawal.json", ".attest-input.json")
 
+#: How the reason of each withdrawal in the re-signing begins.
+NONCONFORMANT = "Withdrawn as nonconformant to its profile"
+#: The records the re-signing withdraws, and the replacement that restates each.
+RESIGNED = [r["name"] for r in PLAN["records"] if r.get("withdraw", {}).get("reason", "").startswith(NONCONFORMANT)]
+REPLACEMENT = {r["restates"]: r["name"] for r in PLAN["records"] if r.get("restates") in RESIGNED}
+#: The withdrawn claim, its files, and the first corroboration, which the re-signing leaves as they are.
+ON_PURPOSE = "claim-peak-week"
+KEPT = [
+    *(f"records/{ON_PURPOSE}{suffix}" for suffix in (".input.json", ".signed.json", ".withdraw-input.json")),
+    f"records/{ON_PURPOSE}.withdrawal.json",
+    f"docs/bundles/{ON_PURPOSE}.bundle.json",
+]
+
+
+def first_signing_plan() -> dict[str, Any]:
+    """The plan as the owner's first runs signed it: without the replacements, the re-signing's
+    withdrawals, and the corroborations of a replacement."""
+    plan = copy.deepcopy(PLAN)
+    plan["records"] = [r for r in plan["records"] if r["name"] not in REPLACEMENT.values()]
+    for record in plan["records"]:
+        if record["name"] in RESIGNED:
+            del record["withdraw"]
+    plan["corroborations"] = [c for c in plan["corroborations"] if c["target"] not in REPLACEMENT.values()]
+    return plan
+
 
 def unsign(repo: Path) -> None:
-    """Remove from the copy whatever the plan's runs write, so both runs sign the whole plan."""
+    """Remove from the copy whatever the plan's runs write, so both rounds sign the whole plan."""
     for name in [*NAMES, sign_records.DECLARATION, *(c["name"] for c in PLAN["corroborations"])]:
         for suffix in SIGNED_SUFFIXES:
             (repo / "records" / f"{name}{suffix}").unlink(missing_ok=True)
     shutil.rmtree(repo / "docs" / "attestations", ignore_errors=True)
     (repo / sign_records.DECLARATION_SERVED).unlink(missing_ok=True)
+
+
+def served_files(repo: Path) -> dict[str, bytes]:
+    """records/, docs/bundles/ and docs/attestations/, by path: what a round signs and serves."""
+    found: dict[str, bytes] = {}
+    for directory in ("records", "docs/bundles", "docs/attestations"):
+        for path in sorted((repo / directory).glob("*")):
+            found[path.relative_to(repo).as_posix()] = path.read_bytes()
+    return found
 
 
 def run(repo: Path, mode: str, capsys: pytest.CaptureFixture[str]) -> tuple[int, str]:
@@ -71,42 +116,62 @@ def check_declaration(docs: Path) -> subprocess.CompletedProcess[str]:
 
 
 @pytest.fixture
-def published(repo: Path, use_fresh_seed: Callable[[], None], capsys: pytest.CaptureFixture[str]) -> tuple[Path, str]:
-    """The copy after the publisher's run, under a fresh seed that stays set; with the run's output."""
+def published(
+    repo: Path, use_seed: Callable[[str], None], capsys: pytest.CaptureFixture[str]
+) -> tuple[Path, str, dict[str, bytes]]:
+    """The copy after the first signing (publisher, then corroborator) and the re-signing's
+    publisher run, with the publisher's seed still set; with that run's output, and what the
+    first signing left in records/ and docs/."""
     unsign(repo)
-    use_fresh_seed()
+    sign_records.write_json(repo / "signing-plan.json", first_signing_plan())
+    use_seed("publisher")
+    code, out = run(repo, "publisher", capsys)
+    assert code == 0, out
+    use_seed("corroborator")
+    code, out = run(repo, "corroborator", capsys)
+    assert code == 0, out
+    first = served_files(repo)
+
+    shutil.copyfile(ROOT / "signing-plan.json", repo / "signing-plan.json")
+    use_seed("publisher")
     code, publisher = run(repo, "publisher", capsys)
     assert code == 0, publisher
-    return repo, publisher
+    return repo, publisher, first
 
 
 @pytest.fixture
 def signed(
-    published: tuple[Path, str], use_fresh_seed: Callable[[], None], capsys: pytest.CaptureFixture[str]
-) -> tuple[Path, str, str]:
-    """The copy after the publisher's run and then the corroborator's, under a second fresh seed;
-    with the output of each run."""
-    repo, publisher = published
-    use_fresh_seed()
+    published: tuple[Path, str, dict[str, bytes]],
+    use_seed: Callable[[str], None],
+    capsys: pytest.CaptureFixture[str],
+) -> tuple[Path, str, str, dict[str, bytes]]:
+    """The copy after both rounds: the re-signing's corroborator run follows its publisher run,
+    under the corroborator's seed; with the output of each run, and what the first signing left."""
+    repo, publisher, first = published
+    use_seed("corroborator")
     code, corroborator = run(repo, "corroborator", capsys)
     assert code == 0, corroborator
-    return repo, publisher, corroborator
+    return repo, publisher, corroborator, first
 
 
-def test_the_full_plan_signs_and_serves(signed: tuple[Path, str, str], capsys: pytest.CaptureFixture[str]) -> None:
-    repo, publisher, _ = signed
+def test_the_full_plan_signs_and_serves(
+    signed: tuple[Path, str, str, dict[str, bytes]], capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo, _, _, first = signed
     for name in NAMES:
         assert (repo / "records" / f"{name}.signed.json").is_file(), name
-    assert "declared https://notebook.typedstandards.org" in publisher
+    assert "records/host-declaration.signed.json" in first  # the first signing declared the host
+    withdrawn = len([r for r in PLAN["records"] if "withdraw" in r])
 
     checked = host(repo, "check")
     assert checked.returncode == 0, checked.stdout + checked.stderr
     verified = host(repo, "verify")
     assert verified.returncode == 0, verified.stdout
     assert verified.stdout == (repo / "verify-output.txt").read_text(encoding="utf-8")
-    assert f"records: {len(NAMES)} listed, {len(NAMES)} ok, 0 failed; active {len(NAMES) - 1}, withdrawn 1" in (
-        verified.stdout
-    )
+    assert (
+        f"records: {len(NAMES)} listed, {len(NAMES)} ok, 0 failed; active {len(NAMES) - withdrawn}, "
+        f"withdrawn {withdrawn}, superseded 0"
+    ) in verified.stdout
     shown = subprocess.run(["node", "display.mjs"], cwd=repo, capture_output=True, text=True, check=False)
     assert shown.returncode == 0, shown.stdout
     assert f"display: {len(NAMES)} listed, 0 refused" in shown.stdout
@@ -118,27 +183,30 @@ def test_the_full_plan_signs_and_serves(signed: tuple[Path, str, str], capsys: p
     assert "declaration: every offline rule passes" in out
 
 
-def test_the_lifecycle_reads_as_the_plan_states_it(signed: tuple[Path, str, str]) -> None:
+def test_the_lifecycle_reads_as_the_plan_states_it(signed: tuple[Path, str, str, dict[str, bytes]]) -> None:
     repo = signed[0]
     index = {r["name"]: r for r in read(repo, "docs/records.json")["records"]}
     assert list(index) == NAMES
-    withdrawn = next(r for r in PLAN["records"] if "withdraw" in r)
-    restated = next(r for r in PLAN["records"] if r.get("restates") == withdrawn["name"])
+    withdrawn = [r for r in PLAN["records"] if "withdraw" in r]
 
-    # The claim withdrawn on purpose reads withdrawn, with its reason; every other record is active.
-    assert index[withdrawn["name"]]["status"] == "withdrawn"
-    assert index[withdrawn["name"]]["withdrawn"]["reason"] == withdrawn["withdraw"]["reason"]
-    assert withdrawn["withdraw"]["reason"].startswith("Withdrawn on purpose, to show the lifecycle")
-    assert {index[n]["status"] for n in NAMES if n != withdrawn["name"]} == {"active"}
-    assert index["notebook"]["status"] == "active"
+    # Each withdrawn record reads withdrawn, with its reason; every other record is active. The
+    # claim withdrawn on purpose says so.
+    for record in withdrawn:
+        assert index[record["name"]]["status"] == "withdrawn"
+        assert index[record["name"]]["withdrawn"]["reason"] == record["withdraw"]["reason"]
+    assert next(r for r in withdrawn if r["name"] == ON_PURPOSE)["withdraw"]["reason"].startswith(
+        "Withdrawn on purpose, to show the lifecycle"
+    )
+    assert {index[n]["status"] for n in NAMES if n not in {r["name"] for r in withdrawn}} == {"active"}
 
-    # The restatement names the withdrawn record's envelope hash in extensions and in provenance.
-    old = read(repo, f"records/{withdrawn['name']}.signed.json")["envelopeHash"]
-    package = read(repo, f"records/{restated['name']}.signed.json")["package"]
-    assert package["extensions"][sign_records.EXTENSION_KEY]["restates"] == old
-    revision = next(node for node in package["provenance"]["@graph"] if "prov:wasRevisionOf" in node)
-    assert revision["prov:wasRevisionOf"]["@id"] == f"urn:{sign_records.EXTENSION_KEY}:envelope:{old}"
-    assert index[restated["name"]]["extensions"]["restates"] == withdrawn["name"]
+    # Each restatement names the withdrawn record's envelope hash in extensions and in provenance.
+    for restated in (r for r in PLAN["records"] if "restates" in r):
+        old = read(repo, f"records/{restated['restates']}.signed.json")["envelopeHash"]
+        package = read(repo, f"records/{restated['name']}.signed.json")["package"]
+        assert package["extensions"][sign_records.EXTENSION_KEY]["restates"] == old
+        revision = next(node for node in package["provenance"]["@graph"] if "prov:wasRevisionOf" in node)
+        assert revision["prov:wasRevisionOf"]["@id"] == f"urn:{sign_records.EXTENSION_KEY}:envelope:{old}"
+        assert index[restated["name"]]["extensions"]["restates"] == restated["restates"]
 
     # One signer for every record, which the registry and the display policy name.
     signers = {r["signer"] for r in index.values()}
@@ -148,31 +216,34 @@ def test_the_lifecycle_reads_as_the_plan_states_it(signed: tuple[Path, str, str]
     assert [k["kid"] for k in read(repo, "docs/.well-known/typed-publisher.json")["keys"]] == [publisher]
 
 
-def test_the_corroboration_is_signed_by_a_second_key(signed: tuple[Path, str, str]) -> None:
-    repo, _, corroborator = signed
-    (corroboration,) = PLAN["corroborations"]
-    node = read(repo, f"docs/attestations/{corroboration['name']}.json")
-    target = read(repo, f"records/{corroboration['target']}.signed.json")
-    assert node["node"]["type"] == "attestation/corroborates/v1"
-    assert node["node"]["targetNodeId"] == target["envelopeHash"]
-    assert node["node"]["signer"]["identifier"].startswith("did:key:z6Mk")
-    assert node["node"]["signer"]["identifier"] != target["package"]["signer"]["identifier"]
-    kept = (repo / "docs" / "attestations" / f"{corroboration['name']}.attest-stderr.txt").read_text()
-    assert "typedstandards attest exited 0" in kept and node["nodeId"] in kept
-    served = next(r for r in read(repo, "docs/records.json")["records"] if r["name"] == corroboration["target"])
-    assert served["extensions"]["corroborations"] == [
-        {
-            "nodeId": node["nodeId"],
-            "signer": node["node"]["signer"]["identifier"],
-            "attestation": f"attestations/{corroboration['name']}.json",
-        }
-    ]
-    assert f"corroborated {corroboration['target']}" in corroborator
-
-
-def test_the_source_records_name_the_analysis_commit(signed: tuple[Path, str, str]) -> None:
+def test_each_corroboration_is_signed_by_a_second_key(signed: tuple[Path, str, str, dict[str, bytes]]) -> None:
     repo = signed[0]
-    for name, role in SOURCES.items():
+    index = {r["name"]: r for r in read(repo, "docs/records.json")["records"]}
+    assert PLAN["corroborations"]
+    for corroboration in PLAN["corroborations"]:
+        node = read(repo, f"docs/attestations/{corroboration['name']}.json")
+        target = read(repo, f"records/{corroboration['target']}.signed.json")
+        assert node["node"]["type"] == "attestation/corroborates/v1"
+        assert node["node"]["targetNodeId"] == target["envelopeHash"]
+        assert node["node"]["scope"] == corroboration["scope"]
+        assert node["node"]["signer"]["identifier"].startswith("did:key:z6Mk")
+        assert node["node"]["signer"]["identifier"] != target["package"]["signer"]["identifier"]
+        kept = (repo / "docs" / "attestations" / f"{corroboration['name']}.attest-stderr.txt").read_text()
+        assert "typedstandards attest exited 0" in kept and node["nodeId"] in kept
+        assert index[corroboration["target"]]["extensions"]["corroborations"] == [
+            {
+                "nodeId": node["nodeId"],
+                "signer": node["node"]["signer"]["identifier"],
+                "attestation": f"attestations/{corroboration['name']}.json",
+            }
+        ]
+
+
+def test_the_source_records_name_the_analysis_commit(signed: tuple[Path, str, str, dict[str, bytes]]) -> None:
+    repo = signed[0]
+    sources = {name: role for name, role in SOURCES.items()}
+    sources.update({REPLACEMENT[name]: role for name, role in SOURCES.items() if name in REPLACEMENT})
+    for name, role in sources.items():
         record = next(r for r in PLAN["records"] if r["name"] == name)
         package = read(repo, f"records/{name}.signed.json")["package"]
         assert record["role"] == role
@@ -207,7 +278,9 @@ def test_the_vcs_ref_commit_holds_each_file_as_signed() -> None:
             assert at_commit.stdout == (ROOT / record["file"]).read_bytes(), record["file"]
 
 
-def test_the_declaration_verifies_and_passes_the_offline_listing_rules(signed: tuple[Path, str, str]) -> None:
+def test_the_declaration_verifies_and_passes_the_offline_listing_rules(
+    signed: tuple[Path, str, str, dict[str, bytes]],
+) -> None:
     repo = signed[0]
     served = read(repo, sign_records.DECLARATION_SERVED)
     package = served["package"]
@@ -239,7 +312,7 @@ def test_the_declaration_verifies_and_passes_the_offline_listing_rules(signed: t
     assert "status: active" in rules.stdout
 
 
-def test_the_declaration_survives_build_and_check(signed: tuple[Path, str, str]) -> None:
+def test_the_declaration_survives_build_and_check(signed: tuple[Path, str, str, dict[str, bytes]]) -> None:
     repo = signed[0]
     before = (repo / sign_records.DECLARATION_SERVED).read_bytes()
     built = host(repo, "build")
@@ -266,7 +339,10 @@ def test_the_declaration_survives_build_and_check(signed: tuple[Path, str, str])
     ids=["other-index", "no-listIn", "no-displayName", "other-host", "registry-elsewhere", "another-key"],
 )
 def test_each_listing_rule_can_fail(
-    published: tuple[Path, str], use_fresh_seed: Callable[[], None], change: dict[str, Any], failing: list[str]
+    published: tuple[Path, str, dict[str, bytes]],
+    use_fresh_seed: Callable[[], None],
+    change: dict[str, Any],
+    failing: list[str],
 ) -> None:
     """A declaration that breaks one rule fails that rule and no other. Each variant is declared
     again under the publisher's seed, still set from the publisher's run, so the registry lists its
@@ -311,3 +387,74 @@ def test_the_committed_plan_without_a_seed_writes_nothing(
         assert code == 0 and "nothing to sign" in out, out
     else:
         assert code == 3 and "SeedError" in out, out
+
+
+def test_the_re_signing_withdraws_and_replaces_each_nonconformant_record(
+    signed: tuple[Path, str, str, dict[str, bytes]], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The re-signing (D5: a withdrawal plus a new record): the publisher's run withdraws the 7
+    records signed nonconformant to their profile and signs 7 replacements, each restating its
+    predecessor's envelope hash; the corroborator's run corroborates the restated claim's
+    replacement. claim-peak-week and the first corroboration are byte for byte as the first signing
+    left them, and check, verify and verify_bundles.py pass on the result."""
+    repo, publisher, corroborator, first = signed
+    assert len(RESIGNED) == 7 and len(REPLACEMENT) == 7, (RESIGNED, REPLACEMENT)
+    index = {r["name"]: r for r in read(repo, "docs/records.json")["records"]}
+    plan = {r["name"]: r for r in PLAN["records"]}
+
+    # 7 new withdrawals, each of a record the first signing signed and left unchanged.
+    assert sorted(re.findall(r"^withdrew (\S+): ", publisher, re.M)) == sorted(RESIGNED)
+    for name in RESIGNED:
+        assert f"records/{name}.withdrawal.json" not in first, name
+        signed_path = f"records/{name}.signed.json"
+        assert (repo / signed_path).read_bytes() == first[signed_path], name
+        reason = plan[name]["withdraw"]["reason"]
+        assert "§8.7.5 item 7" in reason and REPLACEMENT[name] in reason, reason
+        withdrawal = read(repo, f"records/{name}.withdrawal.json")["node"]
+        assert withdrawal["targetNodeId"] == read(repo, signed_path)["envelopeHash"]
+        assert withdrawal["reason"] == reason
+        assert index[name]["status"] == "withdrawn" and index[name]["withdrawn"]["reason"] == reason
+
+    # 7 replacements, each restating its predecessor's envelope hash, over the same file.
+    assert sorted(re.findall(r"^signed (\S+) ", publisher, re.M)) == sorted(REPLACEMENT.values())
+    for old, new in REPLACEMENT.items():
+        predecessor = read(repo, f"records/{old}.signed.json")
+        package = read(repo, f"records/{new}.signed.json")["package"]
+        assert plan[new]["file"] == plan[old]["file"] and package["output"] == predecessor["package"]["output"]
+        assert package["extensions"][sign_records.EXTENSION_KEY]["restates"] == predecessor["envelopeHash"]
+        revision = next(node for node in package["provenance"]["@graph"] if "prov:wasRevisionOf" in node)
+        assert revision["prov:wasRevisionOf"]["@id"].endswith(f":envelope:{predecessor['envelopeHash']}")
+        assert index[new]["status"] == "active" and index[new]["extensions"]["restates"] == old
+        assert package["signer"]["identifier"] == predecessor["package"]["signer"]["identifier"]
+
+    # The new corroboration targets the restated claim's replacement, with the first one's scope
+    # and reasoning; the first corroboration stays served, unchanged.
+    restated = REPLACEMENT["claim-peak-week-restated"]
+    (new_corroboration,) = [c for c in PLAN["corroborations"] if c["target"] in REPLACEMENT.values()]
+    (old_corroboration,) = [c for c in PLAN["corroborations"] if c["target"] == "claim-peak-week-restated"]
+    assert new_corroboration["target"] == restated
+    assert (new_corroboration["scope"], new_corroboration.get("reasoning")) == (
+        old_corroboration["scope"],
+        old_corroboration.get("reasoning"),
+    )
+    node = read(repo, f"docs/attestations/{new_corroboration['name']}.json")["node"]
+    assert node["targetNodeId"] == read(repo, f"records/{restated}.signed.json")["envelopeHash"]
+    assert f"corroborated {restated} as {new_corroboration['name']}" in corroborator
+    for suffix in (".json", ".attest-stderr.txt"):
+        path = f"docs/attestations/{old_corroboration['name']}{suffix}"
+        assert (repo / path).read_bytes() == first[path], path
+
+    # claim-peak-week's files, as the first signing left them.
+    for path in KEPT:
+        assert (repo / path).read_bytes() == first[path], path
+
+    # check, verify and verify_bundles.py pass on the result.
+    checked = host(repo, "check")
+    assert checked.returncode == 0, checked.stdout + checked.stderr
+    verified = host(repo, "verify")
+    assert verified.returncode == 0, verified.stdout
+    assert verified.stdout == (repo / "verify-output.txt").read_text(encoding="utf-8")
+    code = verify_bundles.main(["--docs", str(repo / "docs")])
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert f"bundles: {len(NAMES)} listed, {len(NAMES)} ok, 0 failed" in out
