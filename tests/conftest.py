@@ -3,7 +3,8 @@
 This is the one file under scripts/ and tests/ allowed to name the CLI's seed variable, and only
 as the first argument of ``monkeypatch.setenv`` or ``monkeypatch.delenv`` (tests/guards.py
 enforces it). A seed set here is 32 bytes from ``secrets``, generated for one test and discarded
-with it; no test reads it back or prints it.
+with it, or, for a module that signs one copy of the repository for all its tests, for that module
+and discarded with it; no test reads it back or prints it.
 """
 
 from __future__ import annotations
@@ -13,7 +14,8 @@ import secrets
 import shutil
 import socket
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -55,17 +57,39 @@ def use_fresh_seed(monkeypatch: pytest.MonkeyPatch) -> Callable[[], None]:
     return use
 
 
+@pytest.fixture(scope="module")
+def role_seeds() -> dict[str, str]:
+    """One throwaway seed per role ("publisher", "corroborator"), generated on the role's first use
+    and discarded with the test module: the seeds a module's signed copy is signed under."""
+    return {}
+
+
+def _seed_of(seeds: dict[str, str], role: str) -> str:
+    if role not in seeds:
+        seeds[role] = base64.b64encode(secrets.token_bytes(32)).decode()
+    return seeds[role]
+
+
+@pytest.fixture(scope="module")
+def module_seed(role_seeds: dict[str, str]) -> Callable[[str], AbstractContextManager[None]]:
+    """A context in which a role's seed is set in the environment the CLI inherits, for a fixture
+    that signs once for its whole module; the variable is restored when the context ends."""
+
+    @contextmanager
+    def seeded(role: str) -> Iterator[None]:
+        with pytest.MonkeyPatch.context() as monkeypatch:
+            monkeypatch.setenv("TYPEDSTANDARDS_SIGNING_SEED_B64", _seed_of(role_seeds, role))
+            yield
+
+    return seeded
+
+
 @pytest.fixture
-def use_seed(monkeypatch: pytest.MonkeyPatch) -> Callable[[str], None]:
-    """Set the throwaway seed kept for one role ("publisher", "corroborator") in the environment the
-    CLI inherits: generated on the role's first use, set again on each later use, and discarded
-    with the test. A test that signs in several runs under one key uses it."""
-    seeds: dict[str, str] = {}
+def use_seed(monkeypatch: pytest.MonkeyPatch, role_seeds: dict[str, str]) -> Callable[[str], None]:
+    """Set a role's seed, the same one module_seed sets in this module, for one test."""
 
     def use(role: str) -> None:
-        if role not in seeds:
-            seeds[role] = base64.b64encode(secrets.token_bytes(32)).decode()
-        monkeypatch.setenv("TYPEDSTANDARDS_SIGNING_SEED_B64", seeds[role])
+        monkeypatch.setenv("TYPEDSTANDARDS_SIGNING_SEED_B64", _seed_of(role_seeds, role))
 
     return use
 

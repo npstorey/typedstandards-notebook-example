@@ -1,9 +1,9 @@
 """The committed signing plan, signed end to end under throwaway seeds in a copy of the repository.
 
 The copy is signed as the owner signed the repository, in two rounds, each under the same two
-seeds from conftest's ``use_seed``, one for the publisher and one for the corroborator. Anything
-already signed is removed from the copy first, so the test signs the whole plan whether or not the
-owner has signed it.
+throwaway seeds, one for the publisher and one for the corroborator (conftest's ``module_seed``).
+It is signed once for this module, and each test reads a copy of it. Anything already signed is
+removed from it first, so the test signs the whole plan whether or not the owner has signed it.
 
 - **The first signing**: the plan without the re-signing (``first_signing_plan``): the records,
   claim-peak-week's withdrawal on purpose and its restatement, and the first corroboration.
@@ -18,12 +18,15 @@ the publisher index's offline listing rules.
 
 from __future__ import annotations
 
+import contextlib
 import copy
+import io
 import json
 import re
 import shutil
 import subprocess
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +34,7 @@ import pytest
 import sign_records
 import typedstandards
 import verify_bundles
-from conftest import ROOT
+from conftest import ROOT, copy_tree
 
 PLAN = json.loads((ROOT / "signing-plan.json").read_text(encoding="utf-8"))
 NAMES = [record["name"] for record in PLAN["records"]]
@@ -115,42 +118,53 @@ def check_declaration(docs: Path) -> subprocess.CompletedProcess[str]:
     )
 
 
-@pytest.fixture
-def published(
-    repo: Path, use_seed: Callable[[str], None], capsys: pytest.CaptureFixture[str]
-) -> tuple[Path, str, dict[str, bytes]]:
-    """The copy after the first signing (publisher, then corroborator) and the re-signing's
-    publisher run, with the publisher's seed still set; with that run's output, and what the
-    first signing left in records/ and docs/."""
+def quiet_run(repo: Path, mode: str) -> tuple[int, str]:
+    """A run whose output is kept, for a fixture that cannot use capsys."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = sign_records.main([mode, "--repo", str(repo)])
+    return code, out.getvalue() + err.getvalue()
+
+
+@pytest.fixture(scope="module")
+def signed_once(
+    tmp_path_factory: pytest.TempPathFactory, module_seed: Callable[[str], AbstractContextManager[None]]
+) -> tuple[Path, str, str, dict[str, bytes]]:
+    """One copy, signed in both rounds for every test in this module: the first signing
+    (publisher, then corroborator), then the re-signing (publisher, then corroborator). With the
+    re-signing's output of each run, and what the first signing left in records/ and docs/."""
+    repo = tmp_path_factory.mktemp("plan") / "repo"
+    copy_tree(ROOT, repo)
+    (repo / "node_modules").symlink_to(ROOT / "node_modules", target_is_directory=True)
     unsign(repo)
     sign_records.write_json(repo / "signing-plan.json", first_signing_plan())
-    use_seed("publisher")
-    code, out = run(repo, "publisher", capsys)
-    assert code == 0, out
-    use_seed("corroborator")
-    code, out = run(repo, "corroborator", capsys)
-    assert code == 0, out
+    for mode in ("publisher", "corroborator"):
+        with module_seed(mode):
+            code, out = quiet_run(repo, mode)
+        assert code == 0, out
     first = served_files(repo)
 
     shutil.copyfile(ROOT / "signing-plan.json", repo / "signing-plan.json")
-    use_seed("publisher")
-    code, publisher = run(repo, "publisher", capsys)
+    with module_seed("publisher"):
+        code, publisher = quiet_run(repo, "publisher")
     assert code == 0, publisher
-    return repo, publisher, first
+    with module_seed("corroborator"):
+        code, corroborator = quiet_run(repo, "corroborator")
+    assert code == 0, corroborator
+    return repo, publisher, corroborator, first
 
 
 @pytest.fixture
 def signed(
-    published: tuple[Path, str, dict[str, bytes]],
-    use_seed: Callable[[str], None],
-    capsys: pytest.CaptureFixture[str],
+    signed_once: tuple[Path, str, str, dict[str, bytes]], tmp_path: Path, use_seed: Callable[[str], None]
 ) -> tuple[Path, str, str, dict[str, bytes]]:
-    """The copy after both rounds: the re-signing's corroborator run follows its publisher run,
-    under the corroborator's seed; with the output of each run, and what the first signing left."""
-    repo, publisher, first = published
-    use_seed("corroborator")
-    code, corroborator = run(repo, "corroborator", capsys)
-    assert code == 0, corroborator
+    """A copy of the module's signed copy for one test, with the publisher's seed set: the key the
+    registry lists, so a test can declare again under it."""
+    source, publisher, corroborator, first = signed_once
+    repo = tmp_path / "repo"
+    copy_tree(source, repo)
+    (repo / "node_modules").symlink_to(ROOT / "node_modules", target_is_directory=True)
+    use_seed("publisher")
     return repo, publisher, corroborator, first
 
 
@@ -339,15 +353,15 @@ def test_the_declaration_survives_build_and_check(signed: tuple[Path, str, str, 
     ids=["other-index", "no-listIn", "no-displayName", "other-host", "registry-elsewhere", "another-key"],
 )
 def test_each_listing_rule_can_fail(
-    published: tuple[Path, str, dict[str, bytes]],
+    signed: tuple[Path, str, str, dict[str, bytes]],
     use_fresh_seed: Callable[[], None],
     change: dict[str, Any],
     failing: list[str],
 ) -> None:
     """A declaration that breaks one rule fails that rule and no other. Each variant is declared
-    again under the publisher's seed, still set from the publisher's run, so the registry lists its
-    key; "another-key" declares under a fresh seed the registry does not list."""
-    repo = published[0]
+    again under the publisher's seed, which the fixture sets, so the registry lists its key;
+    "another-key" declares under a fresh seed the registry does not list."""
+    repo = signed[0]
     served_path = repo / sign_records.DECLARATION_SERVED
     served = read(repo, sign_records.DECLARATION_SERVED)
     if "trustRegistryUrl" in change:
