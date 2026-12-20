@@ -403,12 +403,37 @@ To be listed again, sign a new declaration.
 
 ## Rerunning a pin against a moved source
 
-*To come.*
+**The 2025 query, a day apart: the same digest.** On 2026-12-20 at 16:52:59.434Z,
+`typedstandards.pin` reran the exact URL in `analysis/data/noise-daily-2025.json.pin.json`. It read
+HTTP 200, 19,635 bytes, SHA-256
+`61a434a1e5a0e2a957ae4c88c29f0aa757a3f9cc1322d8cd341421a94d28c300`: the digest the `snapshot`
+record signed, from the pin of 2026-12-19 at 20:51:26.495Z. The portal's `rowsUpdatedAt` had moved
+from `1797647653` (2026-12-19T02:34:13Z) to `1797733981` (2026-12-20T02:33:01Z): the dataset was
+reloaded between the two pins, and the 2025 rows this query reads came back byte for byte the same.
 
-<!-- P3b, not before 2026-12-20T16:51Z (about 20 hours after the first pin): the date, the URL,
-     the digest the record signed, and the digest a rerun of typedstandards.pin read from the live
-     source: a different digest, read as a different retrieval, not as a broken record. If the
-     digest matches, the D19 fallback: a second query whose window ends in the current week. -->
+**A query whose window ends this week: also the same digest, twice.** The same `$select`, `$where`
+type filter, `$group` and `$order`, with `created_date` from 2026-12-14T00:00:00 to
+2026-12-20T23:59:59:
+
+```text
+https://data.cityofnewyork.us/resource/erm2-nwe9.json?$select=date_trunc_ymd(created_date)%20AS%20day,%20count(*)%20AS%20complaints&$where=starts_with(complaint_type,%20'Noise')%20AND%20created_date%20between%20'2026-12-14T00%3A00%3A00'%20and%20'2026-12-20T23%3A59%3A59'&$group=day&$order=day&$limit=1000
+```
+
+| `fetchedAt` | HTTP | Bytes | SHA-256 | `rowsUpdatedAt` |
+|---|---|---|---|---|
+| 2026-12-20T16:53:07.872Z | 200 | 330 | `46bee5392bb80e13781eabaff1dada9a2f2273de01d024d0acfbbc33dca05218` | `1797733981` |
+| 2026-12-20T17:09:14.821Z | 200 | 330 | `46bee5392bb80e13781eabaff1dada9a2f2273de01d024d0acfbbc33dca05218` | `1797733981` |
+
+Both read six rows, 2026-12-14 to 2026-12-19; the last day counts 381 complaints, against 1,344
+to 1,700 on each of the five days before it. Both pins fall within one load of the dataset (the
+same `rowsUpdatedAt`), so they read the same bytes. These two pins are recorded here only: they
+are not committed as data, and no record signs them.
+
+**How to read a rerun.** A pin's digest belongs to one retrieval: what the source served at
+`fetchedAt`, under the portal load its `rowsUpdatedAt` names. A rerun that reads a different digest
+is a different retrieval, not a broken record. The signed records name the committed snapshot's
+digest, and they still verify against `analysis/data/noise-daily-2025.json`, whatever the live
+source serves later.
 
 ## The served URLs and the badge
 
