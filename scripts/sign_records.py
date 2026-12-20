@@ -282,7 +282,8 @@ def check_state(work: Path, plan: dict[str, Any], mode: str) -> None:
         if signed.is_file():
             output = read_json(signed)["package"].get("output")
             try:
-                current = file.read_text(encoding="utf-8")
+                # The bytes as raw-bytes/v1 signed them: no newline translation.
+                current = file.read_bytes().decode("utf-8")
             except UnicodeDecodeError:
                 current = None
             if output != current:

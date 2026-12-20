@@ -179,7 +179,7 @@ def test_the_source_records_name_the_analysis_commit(signed: tuple[Path, str, st
         assert package["vcsRef"] == record["vcsRef"]
         assert package["vcsRef"]["repoUrl"] == "https://github.com/npstorey/typedstandards-notebook-example"
         assert package["vcsRef"]["path"] == record["file"]
-        assert package["output"] == (ROOT / record["file"]).read_text(encoding="utf-8")
+        assert package["output"] == (ROOT / record["file"]).read_bytes().decode("utf-8")
     snapshot = read(repo, "records/snapshot.signed.json")["package"]
     assert snapshot["queries"] == [read(ROOT, "analysis/data/noise-daily-2025.json.pin.json")]
     assert snapshot["dataSources"][0]["datasetId"] == "erm2-nwe9"
