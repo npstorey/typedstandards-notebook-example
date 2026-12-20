@@ -47,3 +47,22 @@ def test_an_index_with_no_records_fails(repo: Path, capsys: pytest.CaptureFixtur
     index_path.write_text(json.dumps(index), encoding="utf-8")
     code, _ = run(repo / "docs", capsys)
     assert code != 0
+
+
+def test_a_relative_docs_is_read_as_one_directory(
+    repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A relative --docs, from a working directory other than the repository's root, names the
+    same directory to every read: the bundles, the declaration and check_declaration.mjs's rules
+    (F5). The copy's declaration names a registry on another origin, which rule 3 fails."""
+    path = repo / "docs" / ".well-known" / "typed-host.json"
+    served = json.loads(path.read_text(encoding="utf-8"))
+    served["trustRegistryUrl"] = "https://records.example.org/.well-known/typed-publisher.json"
+    path.write_text(json.dumps(served, indent=2) + "\n", encoding="utf-8")
+    monkeypatch.chdir(repo)
+    assert Path.cwd() != ROOT
+
+    code, lines = run(Path("docs"), capsys)
+    assert code == 1, "\n".join(lines)
+    assert "FAIL  rule 3   the registry is on the declared origin, over https" in lines
+    assert "declaration: FAILED, 2 rule(s)" in lines
