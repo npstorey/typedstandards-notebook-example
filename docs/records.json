@@ -1,19 +1,115 @@
 {
   "version": 1,
-  "$comment": "The records this example serves. Until its own records are signed, it serves one: the host template's placeholder note, signed under the template's throwaway key.",
+  "$comment": "The records this example serves: an analysis of weekly 311 noise complaints across 2025 (the notebook, its dashboard source and chart, the snapshot it reads, and four claims, one withdrawn on purpose and restated), all signed by the publisher's key. scripts/sign_records.py writes them from signing-plan.json.",
   "host": "https://notebook.typedstandards.org/",
   "trustRegistryUrl": "https://notebook.typedstandards.org/.well-known/typed-publisher.json",
   "records": [
     {
-      "name": "first-note",
-      "bundle": "bundles/first-note.bundle.json",
-      "packageHash": "7e60369584c819074ca8148f1173478e3bdd11ce520ce9bdad1f2a117e9804cb",
-      "createdAt": "2026-09-29T12:59:35.367Z",
+      "name": "notebook",
+      "bundle": "bundles/notebook.bundle.json",
+      "packageHash": "ccb94bf776f52cf89842a66792d6895b110ce24b6cebf50cde98517011c40182",
+      "createdAt": "2026-12-19T23:35:13.563Z",
       "type": "content/analysis/v1",
-      "signer": "did:key:z6Mks7BK2kyVhoPY3ayt6ALKeZY5eCbu64XyQuje9gTUxiUB",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
       "status": "active",
       "extensions": {
-        "role": "note"
+        "role": "analysis"
+      }
+    },
+    {
+      "name": "dashboard",
+      "bundle": "bundles/dashboard.bundle.json",
+      "packageHash": "f6df49cc64b92f13f5a54cbc15a0cb395c176f03d4c95c545592e0258331f372",
+      "createdAt": "2026-12-19T23:35:13.661Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "active",
+      "extensions": {
+        "role": "dashboard-source"
+      }
+    },
+    {
+      "name": "chart",
+      "bundle": "bundles/chart.bundle.json",
+      "packageHash": "9509b7e8df8a76bf579f27760d954398bbf6092589bf7a1fdad70d0ff3ad0a81",
+      "createdAt": "2026-12-19T23:35:13.766Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "active",
+      "extensions": {
+        "role": "graph-file"
+      }
+    },
+    {
+      "name": "snapshot",
+      "bundle": "bundles/snapshot.bundle.json",
+      "packageHash": "71236bc650f6f87123e28175f16e8df8d6167c7044029cc7982c19b87620b9a0",
+      "createdAt": "2026-12-19T23:35:13.877Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "active",
+      "extensions": {
+        "role": "retrieval"
+      }
+    },
+    {
+      "name": "claim-peak-week",
+      "bundle": "bundles/claim-peak-week.bundle.json",
+      "packageHash": "2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e",
+      "createdAt": "2026-12-19T23:35:13.991Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "withdrawn",
+      "withdrawn": {
+        "at": "2026-12-19T23:35:14.343Z",
+        "reason": "Withdrawn on purpose, to show the lifecycle: this claim counts weeks Sunday to Saturday, while the notebook sums Monday weeks, so its peak week (from Sunday 2025-11-30, 24,276 complaints) is not the notebook's. Restated by claim-peak-week-restated: the week from Monday 2025-01-06, 31,282 complaints."
+      },
+      "extensions": {
+        "role": "claim"
+      }
+    },
+    {
+      "name": "claim-peak-week-restated",
+      "bundle": "bundles/claim-peak-week-restated.bundle.json",
+      "packageHash": "20ddce7088e2ea4748c2fa4cf5623c1fbd602cfec2f7eb1e78f9b9be58b7f5e7",
+      "createdAt": "2026-12-19T23:35:14.478Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "active",
+      "extensions": {
+        "role": "claim",
+        "restates": "claim-peak-week",
+        "corroborations": [
+          {
+            "nodeId": "755c53f387495ebefe4dee4887873b0ebc3bc0a9ea6d9b44da05171028273dfc",
+            "signer": "did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT",
+            "attestation": "attestations/claim-peak-week-restated-corroboration.json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "claim-low-week",
+      "bundle": "bundles/claim-low-week.bundle.json",
+      "packageHash": "003970cb04438549421e7bd79cf4725a6c5b436db57ad1c0799c30fc4a8c73c2",
+      "createdAt": "2026-12-19T23:35:14.106Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "active",
+      "extensions": {
+        "role": "claim"
+      }
+    },
+    {
+      "name": "claim-total",
+      "bundle": "bundles/claim-total.bundle.json",
+      "packageHash": "76e97c6429770baf9f96df0fda14288aa5f47dd9240ad4a2dff6ed0ff70d89ad",
+      "createdAt": "2026-12-19T23:35:14.220Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "active",
+      "extensions": {
+        "role": "claim"
       }
     }
   ]

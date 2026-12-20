@@ -1,0 +1,15 @@
+{
+  "hostIdentifier": "https://notebook.typedstandards.org",
+  "displayName": "Typed Standards notebook example",
+  "listIn": [
+    "https://typedstandards.org"
+  ],
+  "recordsList": "https://notebook.typedstandards.org/records.json",
+  "claimTypesServed": [
+    "content/analysis/v1"
+  ],
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example"
+  }
+}

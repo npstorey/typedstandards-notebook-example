@@ -1,0 +1,10 @@
+{
+  "type": "attestation/corroborates/v1",
+  "targetNodeId": "20ddce7088e2ea4748c2fa4cf5623c1fbd602cfec2f7eb1e78f9b9be58b7f5e7",
+  "scope": "The restated peak week and its count: the week from Monday 2025-01-06, 31,282 complaints.",
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example corroborator"
+  },
+  "reasoning": "Recomputed from the snapshot analysis/data/noise-daily-2025.json with the notebook's weekly_totals at commit b3140a5ec3929915d930ceafcd9e3e51ca046e49: the largest of the 51 Monday-week sums."
+}

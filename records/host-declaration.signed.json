@@ -1,0 +1,36 @@
+{
+  "package": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "1ed5dac8-5a81-4dfe-8d52-df5f5fefadc2",
+      "createdAt": "2026-12-19T23:35:14.615Z",
+      "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "type": "content/host/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example",
+      "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/legacy-json/v1",
+    "hostIdentifier": "https://notebook.typedstandards.org",
+    "claimTypesServed": [
+      "content/analysis/v1"
+    ],
+    "listIn": [
+      "https://typedstandards.org"
+    ],
+    "displayName": "Typed Standards notebook example",
+    "recordsList": "https://notebook.typedstandards.org/records.json",
+    "contentHash": {
+      "sha256": "6649ace66635a0b191df94f3dee9c43c849240f943bd4bf2f44118d73e031e69"
+    }
+  },
+  "envelopeHash": "1860ca2e6a8b2635910b4e2d36c4926ecf2012e9a1790304029f9416284d7579",
+  "signature": {
+    "signature": "FBTQuBFfgxIdTR3eNILa1sjtFZR/sHfLWkLZRygwt3z+FZ76deeqNuFUg5LPQes3aInD1OWO62AX038mOl7DBA==",
+    "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  }
+}

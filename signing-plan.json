@@ -1,5 +1,5 @@
 {
-  "$comment": "What scripts/sign_records.py signs: the README's 'The signing plan' describes every field. Until the example's own records are added, it lists only the host template's placeholder note, already signed under the template's throwaway key, so a run signs nothing.",
+  "$comment": "What scripts/sign_records.py signs: the README's 'The signing plan' describes every field. The three source files are signed at the commit that added the analysis (vcsRef); the snapshot is signed with its retrieval pin; each claim is its own file under claims/. claim-peak-week is withdrawn on purpose, to show the lifecycle, and restated.",
   "producerProfile": "scripted-recomputation/notebook-example",
   "captureMethod": "script-run",
   "publisher": {
@@ -10,15 +10,115 @@
     "bindingTier": "pseudonymous",
     "displayName": "typedstandards-notebook-example corroborator"
   },
+  "declaration": {
+    "$comment": "This host's declaration (content/host/v1), signed by the publisher's key and served at docs/.well-known/typed-host.json, naming the key registry host-core serves on the same origin. listIn asks typedstandards.org to list this host; the listing itself is a separate pull request to typedstandards (the README's 'Declaring this host').",
+    "hostIdentifier": "https://notebook.typedstandards.org",
+    "displayName": "Typed Standards notebook example",
+    "listIn": [
+      "https://typedstandards.org"
+    ],
+    "recordsList": "https://notebook.typedstandards.org/records.json",
+    "claimTypesServed": [
+      "content/analysis/v1"
+    ]
+  },
   "records": [
     {
-      "$comment": "The host template's placeholder: host-core serves no host with zero records. Removed when the example's own records are added.",
-      "name": "first-note",
-      "role": "note",
-      "title": "A first signed note",
-      "file": "records/first-note.md",
-      "prompt": "Sign the note as a file read from disk."
+      "name": "notebook",
+      "role": "analysis",
+      "title": "The notebook: weekly 311 noise complaints across 2025",
+      "file": "analysis/noise_weekly.py",
+      "prompt": "Sign the Marimo notebook analysis/noise_weekly.py as the file at the commit that added the analysis.",
+      "summary": "A Marimo notebook that sums the snapshot's daily counts of 311 noise complaints into 51 Monday weeks of 2025, states three claims and writes the chart and the Vega-Lite spec.",
+      "vcsRef": {
+        "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
+        "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
+        "path": "analysis/noise_weekly.py"
+      }
+    },
+    {
+      "name": "dashboard",
+      "role": "dashboard-source",
+      "title": "The dashboard source: a Vega-Lite spec of the weekly series",
+      "file": "analysis/dashboard.vl.json",
+      "prompt": "Sign the Vega-Lite spec analysis/dashboard.vl.json, which the notebook writes, as the file at the commit that added the analysis.",
+      "vcsRef": {
+        "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
+        "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
+        "path": "analysis/dashboard.vl.json"
+      }
+    },
+    {
+      "name": "chart",
+      "role": "graph-file",
+      "title": "The chart: 311 noise complaints per week, 2025",
+      "file": "analysis/weekly.svg",
+      "prompt": "Sign the chart analysis/weekly.svg, which the notebook writes, as the file at the commit that added the analysis.",
+      "vcsRef": {
+        "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
+        "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
+        "path": "analysis/weekly.svg"
+      }
+    },
+    {
+      "name": "snapshot",
+      "role": "retrieval",
+      "title": "The snapshot: daily 311 noise complaints, 2025-01-06 to 2025-12-28",
+      "file": "analysis/data/noise-daily-2025.json",
+      "prompt": "Sign the snapshot typedstandards.pin saved from one SoQL query to the NYC Open Data portal (dataset erm2-nwe9): daily counts of service requests whose complaint type starts with Noise, 2025-01-06T00:00:00 to 2025-12-28T23:59:59, grouped and ordered by day.",
+      "pins": [
+        "analysis/data/noise-daily-2025.json.pin.json"
+      ],
+      "dataSources": [
+        {
+          "sourceId": "nyc-open-data",
+          "catalogType": "socrata",
+          "portalUrl": "https://data.cityofnewyork.us",
+          "datasetId": "erm2-nwe9",
+          "datasetUrl": "https://data.cityofnewyork.us/d/erm2-nwe9",
+          "accessTimestamp": "2026-12-19T20:51:26.495Z"
+        }
+      ]
+    },
+    {
+      "name": "claim-peak-week",
+      "role": "claim",
+      "title": "The peak week (Sunday weeks; withdrawn)",
+      "file": "claims/peak-week.md",
+      "prompt": "Sign the claim claims/peak-week.md.",
+      "withdraw": {
+        "reason": "Withdrawn on purpose, to show the lifecycle: this claim counts weeks Sunday to Saturday, while the notebook sums Monday weeks, so its peak week (from Sunday 2025-11-30, 24,276 complaints) is not the notebook's. Restated by claim-peak-week-restated: the week from Monday 2025-01-06, 31,282 complaints."
+      }
+    },
+    {
+      "name": "claim-peak-week-restated",
+      "role": "claim",
+      "title": "The peak week, restated (Monday weeks)",
+      "file": "claims/peak-week-restated.md",
+      "prompt": "Sign the claim claims/peak-week-restated.md, which restates claim-peak-week with the notebook's Monday weeks.",
+      "restates": "claim-peak-week"
+    },
+    {
+      "name": "claim-low-week",
+      "role": "claim",
+      "title": "The low week",
+      "file": "claims/low-week.md",
+      "prompt": "Sign the claim claims/low-week.md."
+    },
+    {
+      "name": "claim-total",
+      "role": "claim",
+      "title": "The total across the 51 weeks",
+      "file": "claims/total.md",
+      "prompt": "Sign the claim claims/total.md."
     }
   ],
-  "corroborations": []
+  "corroborations": [
+    {
+      "name": "claim-peak-week-restated-corroboration",
+      "target": "claim-peak-week-restated",
+      "scope": "The restated peak week and its count: the week from Monday 2025-01-06, 31,282 complaints.",
+      "reasoning": "Recomputed from the snapshot analysis/data/noise-daily-2025.json with the notebook's weekly_totals at commit b3140a5ec3929915d930ceafcd9e3e51ca046e49: the largest of the 51 Monday-week sums."
+    }
+  ]
 }

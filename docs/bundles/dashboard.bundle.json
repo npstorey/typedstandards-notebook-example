@@ -1,0 +1,88 @@
+{
+  "protocolVersion": "0.1.0",
+  "packageHash": "f6df49cc64b92f13f5a54cbc15a0cb395c176f03d4c95c545592e0258331f372",
+  "visibility": "public",
+  "captureMethod": "script-run",
+  "contentProfile": "default",
+  "producerProfile": "scripted-recomputation/notebook-example",
+  "type": "content/analysis/v1",
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example",
+    "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  },
+  "contentHash": {
+    "sha256": "b03d0e609a518296ad721a8c9972456371154aa68c54786979021f2ce532239f"
+  },
+  "contentCanonicalization": "https://typedstandards.org/canonicalization/raw-bytes/v1",
+  "signature": {
+    "signature": "w6ClJa6/pCcuNcvBmtHWcBqxDpSNjP3UhdC4rS01UJ+QN3fwuDp5Fq5jDETXFnhLzRKED3Dfy3Ok7I7zQJD/Aw==",
+    "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  },
+  "trustRegistryUrl": "https://notebook.typedstandards.org/.well-known/typed-publisher.json",
+  "subjectTitle": "The dashboard source: a Vega-Lite spec of the weekly series",
+  "subjectSummary": null,
+  "trustRegistry": {
+    "$comment": "This example's own statement about the signing key of the records it serves, served at https://notebook.typedstandards.org/.well-known/typed-publisher.json. The key is a pseudonymous did:key; this statement does not say who holds it. This registry is not a Typed Standards record, and not an endorsement by the Typed Standards specification or by typedstandards.org, although this host is a subdomain of it. activatedAt is the earliest createdAt among the records this host serves, as the signer states it.",
+    "keys": [
+      {
+        "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+        "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+        "status": "active",
+        "activatedAt": "2026-12-19T23:35:13.563Z",
+        "deprecatedAt": null,
+        "revokedAt": null,
+        "signerIdentity": {
+          "bindingTier": "pseudonymous",
+          "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+          "displayName": "typedstandards-notebook-example"
+        }
+      }
+    ]
+  },
+  "package": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "683cf682-281d-420c-bcdf-697cd911f563",
+      "createdAt": "2026-12-19T23:35:13.661Z",
+      "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "captureMethod": "script-run"
+    },
+    "producerProfile": "scripted-recomputation/notebook-example",
+    "type": "content/analysis/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example",
+      "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "vcsRef": {
+      "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
+      "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
+      "path": "analysis/dashboard.vl.json"
+    },
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/raw-bytes/v1",
+    "prompt": {
+      "hash": "fcc937fe17664078e537320e7010b9a68fbea339f047ac10015d4fc49b6d7cdf",
+      "visibility": "full_text",
+      "text": "Sign the Vega-Lite spec analysis/dashboard.vl.json, which the notebook writes, as the file at the commit that added the analysis."
+    },
+    "queries": [],
+    "dataSources": [],
+    "cost": {
+      "model": "none"
+    },
+    "skillMetadata": {},
+    "output": "{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n  \"description\": \"311 noise complaints per week, NYC, 2025: Monday weeks summed from daily counts.\",\n  \"title\": \"311 noise complaints per week, NYC, 2025 (Monday weeks)\",\n  \"width\": 680,\n  \"height\": 280,\n  \"data\": {\n    \"values\": [\n      {\n        \"week\": \"2025-01-06\",\n        \"complaints\": 31282\n      },\n      {\n        \"week\": \"2025-01-13\",\n        \"complaints\": 12714\n      },\n      {\n        \"week\": \"2025-01-20\",\n        \"complaints\": 11705\n      },\n      {\n        \"week\": \"2025-01-27\",\n        \"complaints\": 9619\n      },\n      {\n        \"week\": \"2025-02-03\",\n        \"complaints\": 10354\n      },\n      {\n        \"week\": \"2025-02-10\",\n        \"complaints\": 9000\n      },\n      {\n        \"week\": \"2025-02-17\",\n        \"complaints\": 12882\n      },\n      {\n        \"week\": \"2025-02-24\",\n        \"complaints\": 10215\n      },\n      {\n        \"week\": \"2025-03-03\",\n        \"complaints\": 11258\n      },\n      {\n        \"week\": \"2025-03-10\",\n        \"complaints\": 12752\n      },\n      {\n        \"week\": \"2025-03-17\",\n        \"complaints\": 11396\n      },\n      {\n        \"week\": \"2025-03-24\",\n        \"complaints\": 12875\n      },\n      {\n        \"week\": \"2025-03-31\",\n        \"complaints\": 12150\n      },\n      {\n        \"week\": \"2025-04-07\",\n        \"complaints\": 10293\n      },\n      {\n        \"week\": \"2025-04-14\",\n        \"complaints\": 17104\n      },\n      {\n        \"week\": \"2025-04-21\",\n        \"complaints\": 14948\n      },\n      {\n        \"week\": \"2025-04-28\",\n        \"complaints\": 17071\n      },\n      {\n        \"week\": \"2025-05-05\",\n        \"complaints\": 17455\n      },\n      {\n        \"week\": \"2025-05-12\",\n        \"complaints\": 17149\n      },\n      {\n        \"week\": \"2025-05-19\",\n        \"complaints\": 14763\n      },\n      {\n        \"week\": \"2025-05-26\",\n        \"complaints\": 17661\n      },\n      {\n        \"week\": \"2025-06-02\",\n        \"complaints\": 17687\n      },\n      {\n        \"week\": \"2025-06-09\",\n        \"complaints\": 16504\n      },\n      {\n        \"week\": \"2025-06-16\",\n        \"complaints\": 16906\n      },\n      {\n        \"week\": \"2025-06-23\",\n        \"complaints\": 15863\n      },\n      {\n        \"week\": \"2025-06-30\",\n        \"complaints\": 16612\n      },\n      {\n        \"week\": \"2025-07-07\",\n        \"complaints\": 13570\n      },\n      {\n        \"week\": \"2025-07-14\",\n        \"complaints\": 13900\n      },\n      {\n        \"week\": \"2025-07-21\",\n        \"complaints\": 16299\n      },\n      {\n        \"week\": \"2025-07-28\",\n        \"complaints\": 16009\n      },\n      {\n        \"week\": \"2025-08-04\",\n        \"complaints\": 16781\n      },\n      {\n        \"week\": \"2025-08-11\",\n        \"complaints\": 14030\n      },\n      {\n        \"week\": \"2025-08-18\",\n        \"complaints\": 17060\n      },\n      {\n        \"week\": \"2025-08-25\",\n        \"complaints\": 18385\n      },\n      {\n        \"week\": \"2025-09-01\",\n        \"complaints\": 15853\n      },\n      {\n        \"week\": \"2025-09-08\",\n        \"complaints\": 17251\n      },\n      {\n        \"week\": \"2025-09-15\",\n        \"complaints\": 18378\n      },\n      {\n        \"week\": \"2025-09-22\",\n        \"complaints\": 19763\n      },\n      {\n        \"week\": \"2025-09-29\",\n        \"complaints\": 18905\n      },\n      {\n        \"week\": \"2025-10-06\",\n        \"complaints\": 20402\n      },\n      {\n        \"week\": \"2025-10-13\",\n        \"complaints\": 21489\n      },\n      {\n        \"week\": \"2025-10-20\",\n        \"complaints\": 18179\n      },\n      {\n        \"week\": \"2025-10-27\",\n        \"complaints\": 14824\n      },\n      {\n        \"week\": \"2025-11-03\",\n        \"complaints\": 14058\n      },\n      {\n        \"week\": \"2025-11-10\",\n        \"complaints\": 15036\n      },\n      {\n        \"week\": \"2025-11-17\",\n        \"complaints\": 13691\n      },\n      {\n        \"week\": \"2025-11-24\",\n        \"complaints\": 20106\n      },\n      {\n        \"week\": \"2025-12-01\",\n        \"complaints\": 24302\n      },\n      {\n        \"week\": \"2025-12-08\",\n        \"complaints\": 23513\n      },\n      {\n        \"week\": \"2025-12-15\",\n        \"complaints\": 13227\n      },\n      {\n        \"week\": \"2025-12-22\",\n        \"complaints\": 10156\n      }\n    ]\n  },\n  \"mark\": {\n    \"type\": \"bar\",\n    \"tooltip\": true\n  },\n  \"encoding\": {\n    \"x\": {\n      \"field\": \"week\",\n      \"type\": \"temporal\",\n      \"timeUnit\": \"yearmonthdate\",\n      \"title\": \"Week starting (Monday)\"\n    },\n    \"y\": {\n      \"field\": \"complaints\",\n      \"type\": \"quantitative\",\n      \"title\": \"Complaints\"\n    }\n  }\n}\n",
+    "trace": {},
+    "extensions": {
+      "org.typedstandards.notebook": {
+        "role": "dashboard-source"
+      }
+    },
+    "contentHash": {
+      "sha256": "b03d0e609a518296ad721a8c9972456371154aa68c54786979021f2ce532239f"
+    }
+  }
+}

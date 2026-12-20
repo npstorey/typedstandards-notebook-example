@@ -1,0 +1,30 @@
+{
+  "node": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "75c31b83-2aae-47b0-b493-4f84dd3c97ac",
+      "createdAt": "2026-12-19T23:35:14.343Z",
+      "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "type": "attestation/withdraws/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example",
+      "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "targetNodeId": "2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e",
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/legacy-json/v1",
+    "reason": "Withdrawn on purpose, to show the lifecycle: this claim counts weeks Sunday to Saturday, while the notebook sums Monday weeks, so its peak week (from Sunday 2025-11-30, 24,276 complaints) is not the notebook's. Restated by claim-peak-week-restated: the week from Monday 2025-01-06, 31,282 complaints.",
+    "effectiveAt": "2026-12-19T23:35:14.343Z",
+    "contentHash": {
+      "sha256": "7844fdd0c05528bba3ee58fee05a8a22e6e3341c09924e645eae99626ab1c023"
+    }
+  },
+  "nodeId": "e788a125be75bef3caf7fe64062710bd0b69ae6308fb0734aa3a2ed630a44026",
+  "signature": {
+    "signature": "K9zFHbJncLEeOvcUWbUYrKwOaqfXOUBSj/JdzoD3okFum3mL6RlnYW1OeaH/MG4oL4BYxAtRaAkn5ZR/fjjNBA==",
+    "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  }
+}

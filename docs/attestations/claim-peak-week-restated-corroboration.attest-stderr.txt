@@ -1,0 +1,6 @@
+typedstandards attest exited 0: the CLI checked the node offline (verify-core's checkAttestationNode) before printing it.
+command: typedstandards attest --input records/claim-peak-week-restated-corroboration.attest-input.json (typedstandards 0.3.0, CLI 0.4.0)
+nodeId: 755c53f387495ebefe4dee4887873b0ebc3bc0a9ea6d9b44da05171028273dfc
+signer: did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT
+target: claim-peak-week-restated, envelope hash 20ddce7088e2ea4748c2fa4cf5623c1fbd602cfec2f7eb1e78f9b9be58b7f5e7
+the CLI's stderr, verbatim (0 line(s)):
