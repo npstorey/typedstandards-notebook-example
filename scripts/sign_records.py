@@ -25,6 +25,12 @@ is unset (or 0), does it copy the files that differ back into the repository; a 
 nothing writes nothing. With DRY_RUN=1 it prints what it would write, the signer's did:key and
 the copy's build, check, verify and display results, and leaves the repository byte-identical.
 
+Every record is signed under the scripted-recomputation producer profile, so its queries hold at
+least one entry, recording the step that produced or obtained its file (spec v0.1.20 §8.7.5 item 7):
+an entry for each of the record's plan ``steps``, with each input it read pinned by SHA-256, then
+each retrieval entry its ``pins`` name. Its trace is {"resourceSpans": []}: no trace is captured.
+A record with neither is refused before anything is signed.
+
 Signing goes through the typedstandards package (sign, withdraw, attest), which runs the CLI with
 the environment this process inherited: the CLI reads the seed from it. This script never names,
 reads, prints or passes the seed. Exit codes: 0 ok; 1 a refusal, a failed check or a CLI error;
@@ -35,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import filecmp
+import hashlib
 import json
 import logging
 import os
@@ -63,6 +70,8 @@ DECLARATION = "host-declaration"
 MAX_INLINE_BYTES = 10 * 1024 * 1024
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 PROV = "http://www.w3.org/ns/prov#"
+#: §8.7.5 item 7: the conformant empty OTel-shaped trace, for a record whose run captured none.
+EMPTY_TRACE: dict[str, Any] = {"resourceSpans": []}
 
 #: What the working copy leaves out, and what a comparison of the two trees ignores.
 SKIP = frozenset({".git", "node_modules", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache"})
@@ -74,8 +83,9 @@ TOP_KEYS = (
 SIGNER_KEYS = ({"bindingTier", "displayName"}, {"identifier"})
 RECORD_KEYS = (
     {"name", "role", "title", "file", "prompt"},
-    {"$comment", "summary", "vcsRef", "pins", "dataSources", "restates", "withdraw"},
+    {"$comment", "summary", "vcsRef", "steps", "pins", "dataSources", "restates", "withdraw"},
 )
+STEP_KEYS = ({"tool", "operationType", "inputs"}, {"$comment", "arguments"})
 WITHDRAW_KEYS = ({"reason"}, set())
 CORROBORATION_KEYS = ({"name", "target", "scope"}, {"$comment", "reasoning"})
 DECLARATION_KEYS = (
@@ -182,9 +192,20 @@ def load_plan(root: Path) -> dict[str, Any]:
             _string(record["summary"], f"{where}.summary")
         if "vcsRef" in record and not isinstance(record["vcsRef"], dict):
             raise PlanError(f"{where}.vcsRef must be an object")
-        for key in ("pins", "dataSources"):
+        for key in ("steps", "pins", "dataSources"):
             if key in record and not isinstance(record[key], list):
                 raise PlanError(f"{where}.{key} must be a list")
+        for j, step in enumerate(record.get("steps", [])):
+            at = f"{where}.steps[{j}]"
+            _keys(step, STEP_KEYS, at)
+            _string(step["tool"], f"{at}.tool")
+            _string(step["operationType"], f"{at}.operationType")
+            if not isinstance(step["inputs"], list) or not step["inputs"]:
+                raise PlanError(f"{at}.inputs must be a non-empty list of paths")
+            for path in step["inputs"]:
+                _string(path, f"{at}.inputs[]")
+            if "arguments" in step and (not isinstance(step["arguments"], dict) or "inputs" in step["arguments"]):
+                raise PlanError(f"{at}.arguments must be an object without inputs (the script writes them)")
         if "withdraw" in record:
             _string(_keys(record["withdraw"], WITHDRAW_KEYS, f"{where}.withdraw")["reason"], f"{where}.withdraw.reason")
     for record in plan["records"]:
@@ -279,10 +300,21 @@ def check_state(work: Path, plan: dict[str, Any], mode: str) -> None:
         if file.stat().st_size > MAX_INLINE_BYTES:
             raise Refusal(f"record {name}: {record['file']} is over 10 MiB; sign a retrieval manifest instead (G0 D8)")
         signed = work / signed_path(name)
+        if not signed.is_file():
+            if not record.get("steps") and not record.get("pins"):
+                raise Refusal(
+                    f"record {name} has no steps and no pins: the scripted-recomputation profile needs at least one "
+                    "queries entry, recording the step that produced or obtained the file (spec §8.7.5 item 7)"
+                )
+            for step in record.get("steps", []):
+                for path in step["inputs"]:
+                    if not (work / path).is_file():
+                        raise Refusal(f"record {name}: the input {path} of step {step['tool']} does not exist")
         if signed.is_file():
             output = read_json(signed)["package"].get("output")
             try:
-                current = file.read_text(encoding="utf-8")
+                # The bytes as raw-bytes/v1 signed them: no newline translation.
+                current = file.read_bytes().decode("utf-8")
             except UnicodeDecodeError:
                 current = None
             if output != current:
@@ -349,8 +381,23 @@ def check_declaration_state(work: Path, plan: dict[str, Any]) -> None:
         )
 
 
+def step_entry(step: dict[str, Any], work: Path) -> dict[str, Any]:
+    """One queries entry for a plan step: the program in ``tool``, and each input it read pinned by
+    SHA-256 in ``arguments.inputs``. Each digest is the input file's ordinary SHA-256, a signed
+    assertion that no check recomputes, as a retrieval pin's is."""
+    inputs = [{"path": path, "sha256": hashlib.sha256((work / path).read_bytes()).hexdigest()} for path in step["inputs"]]
+    return {
+        "tool": step["tool"],
+        "operationType": step["operationType"],
+        "arguments": {**step.get("arguments", {}), "inputs": inputs},
+    }
+
+
 def envelope_input(plan: dict[str, Any], record: dict[str, Any], work: Path) -> dict[str, Any]:
-    queries = [read_json(work / pin) for pin in record.get("pins", [])]
+    """The input sign reads for a record. Its queries hold the plan's steps, then its retrieval
+    pins (§8.7.5 item 7); its trace is the empty OTel-shaped trace."""
+    queries = [step_entry(step, work) for step in record.get("steps", [])]
+    queries += [read_json(work / pin) for pin in record.get("pins", [])]
     extension: dict[str, Any] = {"role": record["role"]}
     value: dict[str, Any] = {
         "type": "content/analysis/v1",
@@ -362,7 +409,7 @@ def envelope_input(plan: dict[str, Any], record: dict[str, Any], work: Path) -> 
         "dataSources": record.get("dataSources", []),
         "cost": {"model": "none"},
         "skillMetadata": {},
-        "trace": {},
+        "trace": {"resourceSpans": list(EMPTY_TRACE["resourceSpans"])},
         "signer": dict(plan["publisher"]),
     }
     if "summary" in record:

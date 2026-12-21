@@ -4,7 +4,7 @@
 with [`typedstandards`](https://pypi.org/project/typedstandards/) (the Python wrapper over
 `@typedstandards/cli`), served from GitHub Pages through the Typed Standards host template
 (`@typedstandards/host-core`). The repository began as a copy of the host template; the README
-says what it adds and what is still to come. The notebook is its own: `analysis/noise_weekly.py`,
+says what it adds. The notebook is its own: `analysis/noise_weekly.py`,
 a Marimo notebook over one pinned snapshot of public open data. It is served at `notebook.typedstandards.org`
 (`docs/CNAME`, `host.json` `origin`).
 
@@ -60,8 +60,9 @@ comment.
 - `scripts/sign_records.py` signs through `typedstandards.sign`, `declare`, `withdraw` and
   `attest`; the CLI reads the seed from the environment it inherits. No file under `scripts/` or `tests/` names that
   variable, passes `env=` to a child process, or changes `os.environ`, with one exception:
-  `tests/conftest.py` sets a throwaway seed (32 bytes from `secrets`, generated for one test and
-  discarded) with `monkeypatch.setenv`, and unsets it with `monkeypatch.delenv`.
+  `tests/conftest.py` sets a throwaway seed (32 bytes from `secrets`, generated for one test, or
+  for one test module's signed copy, and discarded) with `monkeypatch.setenv`, and unsets it with
+  `monkeypatch.delenv`.
   `tests/test_guards.py` enforces this, and fails on planted offenders.
 - A test may sign a synthetic record under such a seed, as the wrapper's own tests do. No test
   writes a seed to disk or prints one, and a failing test prints no environment value.

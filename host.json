@@ -12,8 +12,10 @@
     {
       "name": "notebook",
       "signed": "records/notebook.signed.json",
-      "attestations": [],
-      "title": "The notebook: weekly 311 noise complaints across 2025",
+      "attestations": [
+        "records/notebook.withdrawal.json"
+      ],
+      "title": "The notebook: weekly 311 noise complaints across 2025 (first signing, withdrawn)",
       "extensions": {
         "role": "analysis"
       }
@@ -21,8 +23,10 @@
     {
       "name": "dashboard",
       "signed": "records/dashboard.signed.json",
-      "attestations": [],
-      "title": "The dashboard source: a Vega-Lite spec of the weekly series",
+      "attestations": [
+        "records/dashboard.withdrawal.json"
+      ],
+      "title": "The dashboard source: a Vega-Lite spec of the weekly series (first signing, withdrawn)",
       "extensions": {
         "role": "dashboard-source"
       }
@@ -30,8 +34,10 @@
     {
       "name": "chart",
       "signed": "records/chart.signed.json",
-      "attestations": [],
-      "title": "The chart: 311 noise complaints per week, 2025",
+      "attestations": [
+        "records/chart.withdrawal.json"
+      ],
+      "title": "The chart: 311 noise complaints per week, 2025 (first signing, withdrawn)",
       "extensions": {
         "role": "graph-file"
       }
@@ -39,8 +45,10 @@
     {
       "name": "snapshot",
       "signed": "records/snapshot.signed.json",
-      "attestations": [],
-      "title": "The snapshot: daily 311 noise complaints, 2025-01-06 to 2025-12-28",
+      "attestations": [
+        "records/snapshot.withdrawal.json"
+      ],
+      "title": "The snapshot: daily 311 noise complaints, 2025-01-06 to 2025-12-28 (first signing, withdrawn)",
       "extensions": {
         "role": "retrieval"
       }
@@ -59,8 +67,10 @@
     {
       "name": "claim-peak-week-restated",
       "signed": "records/claim-peak-week-restated.signed.json",
-      "attestations": [],
-      "title": "The peak week, restated (Monday weeks)",
+      "attestations": [
+        "records/claim-peak-week-restated.withdrawal.json"
+      ],
+      "title": "The peak week, restated (Monday weeks; first signing, withdrawn)",
       "extensions": {
         "role": "claim",
         "restates": "claim-peak-week",
@@ -76,8 +86,10 @@
     {
       "name": "claim-low-week",
       "signed": "records/claim-low-week.signed.json",
-      "attestations": [],
-      "title": "The low week",
+      "attestations": [
+        "records/claim-low-week.withdrawal.json"
+      ],
+      "title": "The low week (first signing, withdrawn)",
       "extensions": {
         "role": "claim"
       }
@@ -85,10 +97,89 @@
     {
       "name": "claim-total",
       "signed": "records/claim-total.signed.json",
+      "attestations": [
+        "records/claim-total.withdrawal.json"
+      ],
+      "title": "The total across the 51 weeks (first signing, withdrawn)",
+      "extensions": {
+        "role": "claim"
+      }
+    },
+    {
+      "name": "notebook-v2",
+      "signed": "records/notebook-v2.signed.json",
+      "attestations": [],
+      "title": "The notebook: weekly 311 noise complaints across 2025",
+      "extensions": {
+        "role": "analysis",
+        "restates": "notebook"
+      }
+    },
+    {
+      "name": "dashboard-v2",
+      "signed": "records/dashboard-v2.signed.json",
+      "attestations": [],
+      "title": "The dashboard source: a Vega-Lite spec of the weekly series",
+      "extensions": {
+        "role": "dashboard-source",
+        "restates": "dashboard"
+      }
+    },
+    {
+      "name": "chart-v2",
+      "signed": "records/chart-v2.signed.json",
+      "attestations": [],
+      "title": "The chart: 311 noise complaints per week, 2025",
+      "extensions": {
+        "role": "graph-file",
+        "restates": "chart"
+      }
+    },
+    {
+      "name": "snapshot-v2",
+      "signed": "records/snapshot-v2.signed.json",
+      "attestations": [],
+      "title": "The snapshot: daily 311 noise complaints, 2025-01-06 to 2025-12-28",
+      "extensions": {
+        "role": "retrieval",
+        "restates": "snapshot"
+      }
+    },
+    {
+      "name": "claim-peak-week-restated-v2",
+      "signed": "records/claim-peak-week-restated-v2.signed.json",
+      "attestations": [],
+      "title": "The peak week, restated (Monday weeks)",
+      "extensions": {
+        "role": "claim",
+        "restates": "claim-peak-week-restated",
+        "corroborations": [
+          {
+            "nodeId": "473e826d37a9ec9d1c8a7225ce5160251f118824871b89123e934985cf356833",
+            "signer": "did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT",
+            "attestation": "attestations/claim-peak-week-restated-v2-corroboration.json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "claim-low-week-v2",
+      "signed": "records/claim-low-week-v2.signed.json",
+      "attestations": [],
+      "title": "The low week",
+      "extensions": {
+        "role": "claim",
+        "restates": "claim-low-week"
+      }
+    },
+    {
+      "name": "claim-total-v2",
+      "signed": "records/claim-total-v2.signed.json",
       "attestations": [],
       "title": "The total across the 51 weeks",
       "extensions": {
-        "role": "claim"
+        "role": "claim",
+        "restates": "claim-total"
       }
     }
   ]

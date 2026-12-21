@@ -21,8 +21,40 @@
     "algorithm": "Ed25519ph",
     "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
   },
+  "lifecycleAttestations": [
+    {
+      "node": {
+        "metadata": {
+          "schemaVersion": "0.1.0",
+          "packageId": "d564136f-721c-4892-96c9-7402528fabd1",
+          "createdAt": "2026-12-21T01:21:16.567Z",
+          "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+        },
+        "type": "attestation/withdraws/v1",
+        "signer": {
+          "bindingTier": "pseudonymous",
+          "displayName": "typedstandards-notebook-example",
+          "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+        },
+        "targetNodeId": "71236bc650f6f87123e28175f16e8df8d6167c7044029cc7982c19b87620b9a0",
+        "contentCanonicalization": "https://typedstandards.org/canonicalization/legacy-json/v1",
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with its retrieval pin in queries and trace {}. Its file is unchanged. Restated by snapshot-v2, whose queries record its retrieval pin.",
+        "effectiveAt": "2026-12-21T01:21:16.567Z",
+        "contentHash": {
+          "sha256": "435412d7246251bf42c33dd35572991b3df0ecbe6e10c46344e91787d8194d59"
+        }
+      },
+      "nodeId": "c045fbe9497911abf991aadd2f72935403ccbc29593d757f81223ec7d4a5b929",
+      "signature": {
+        "signature": "zWwlVmJg55Or/x/kzcx9uGZ5B3jeX/x8zlupzmbaSKAxo0PCVOrGcsYKBalZhSkeCUeN9KIv1BhJjC9O53WVAA==",
+        "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+        "algorithm": "Ed25519ph",
+        "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+      }
+    }
+  ],
   "trustRegistryUrl": "https://notebook.typedstandards.org/.well-known/typed-publisher.json",
-  "subjectTitle": "The snapshot: daily 311 noise complaints, 2025-01-06 to 2025-12-28",
+  "subjectTitle": "The snapshot: daily 311 noise complaints, 2025-01-06 to 2025-12-28 (first signing, withdrawn)",
   "subjectSummary": null,
   "trustRegistry": {
     "$comment": "This example's own statement about the signing key of the records it serves, served at https://notebook.typedstandards.org/.well-known/typed-publisher.json. The key is a pseudonymous did:key; this statement does not say who holds it. This registry is not a Typed Standards record, and not an endorsement by the Typed Standards specification or by typedstandards.org, although this host is a subdomain of it. activatedAt is the earliest createdAt among the records this host serves, as the signer states it.",

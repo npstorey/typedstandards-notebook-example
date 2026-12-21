@@ -1,0 +1,30 @@
+{
+  "node": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "0af478a7-6564-4a93-b698-2d7788bb9d99",
+      "createdAt": "2026-12-21T01:21:16.419Z",
+      "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "type": "attestation/withdraws/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example",
+      "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "targetNodeId": "9509b7e8df8a76bf579f27760d954398bbf6092589bf7a1fdad70d0ff3ad0a81",
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/legacy-json/v1",
+    "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by chart-v2, whose queries record the notebook's run over the snapshot, which wrote it.",
+    "effectiveAt": "2026-12-21T01:21:16.419Z",
+    "contentHash": {
+      "sha256": "f7f2f500378510e7f30b6f14bcecf64aa2d2829d55edeb9d8891d8fc11654e5e"
+    }
+  },
+  "nodeId": "ca3c76f4ccafc98816c3af6f03a10d96b14a62bba37a73da03e858f305a50992",
+  "signature": {
+    "signature": "AeDc7BYmVpDPHNOgi4DZuLrNhQToup7tcX1VN07lwj5ZXAe2E2jkTVOCI4JAiSChrOlOu+w4+nFH7tQKOiWoAg==",
+    "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  }
+}

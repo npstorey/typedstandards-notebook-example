@@ -1,0 +1,9 @@
+{
+  "targetNodeId": "f6df49cc64b92f13f5a54cbc15a0cb395c176f03d4c95c545592e0258331f372",
+  "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by dashboard-v2, whose queries record the notebook's run over the snapshot, which wrote it.",
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example",
+    "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  }
+}

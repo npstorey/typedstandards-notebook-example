@@ -1,0 +1,90 @@
+{
+  "package": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "bfca9acd-2da7-4ad8-b9a3-d5ce33e3a38d",
+      "createdAt": "2026-12-21T01:21:17.166Z",
+      "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "captureMethod": "script-run"
+    },
+    "producerProfile": "scripted-recomputation/notebook-example",
+    "type": "content/analysis/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example",
+      "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "vcsRef": {
+      "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
+      "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
+      "path": "analysis/noise_weekly.py"
+    },
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/raw-bytes/v1",
+    "prompt": {
+      "hash": "b8538533442147e7a7d19cbb3b63d5496ab1751489b8903928d326beec4cc2a1",
+      "visibility": "full_text",
+      "text": "Sign the Marimo notebook analysis/noise_weekly.py as the file at the commit that added the analysis. It restates notebook, which was signed without the queries entry and trace the scripted-recomputation profile requires."
+    },
+    "queries": [
+      {
+        "tool": "git",
+        "operationType": "retrieve",
+        "arguments": {
+          "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
+          "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
+          "path": "analysis/noise_weekly.py",
+          "inputs": [
+            {
+              "path": "analysis/noise_weekly.py",
+              "sha256": "3776e343bb68b22eb5ae812fb3f95106798319308ddafa2848c9e7ca514e3dcb"
+            }
+          ]
+        }
+      }
+    ],
+    "dataSources": [],
+    "cost": {
+      "model": "none"
+    },
+    "skillMetadata": {},
+    "output": "# /// script\n# requires-python = \">=3.12\"\n# dependencies = [\"marimo==0.26.1\"]\n# ///\n\"\"\"How weekly noise complaints to 311 moved across 2025: a Marimo notebook.\n\nIt reads one pinned snapshot from disk, ``data/noise-daily-2025.json``: daily counts of 311 service\nrequests whose complaint type starts with \"Noise\", 2025-01-06 to 2025-12-28, as the NYC Open Data\nportal (dataset ``erm2-nwe9``) returned them to one SoQL query. ``data/noise-daily-2025.json.pin.json``\nrecords that query's URL, the body's SHA-256 and byte length, and when it was fetched. Nothing here\nreads the network.\n\nIt sums the days into 51 Monday-to-Sunday weeks, states three claims from those sums, and writes two\nfiles beside itself: ``weekly.svg`` (the chart) and ``dashboard.vl.json`` (a Vega-Lite spec of the same\nseries). Both are byte-stable: the same snapshot always writes the same bytes.\n\n    uv run marimo edit analysis/noise_weekly.py   # open it\n    uv run analysis/noise_weekly.py               # run it as a script: rewrites the two files\n\"\"\"\n\nimport marimo\n\n__generated_with = \"0.26.1\"\napp = marimo.App(width=\"medium\")\n\nwith app.setup:\n    import json\n    from datetime import date, timedelta\n    from pathlib import Path\n\n    #: The window: Monday 2025-01-06 to Sunday 2025-12-28, 357 days, 51 weeks.\n    FIRST_DAY = date(2025, 1, 6)\n    LAST_DAY = date(2025, 12, 28)\n    SNAPSHOT = \"data/noise-daily-2025.json\"\n    CHART = \"weekly.svg\"\n    SPEC = \"dashboard.vl.json\"\n\n\n@app.function\ndef load_daily(path: Path) -> dict[date, int]:\n    \"\"\"The snapshot's daily counts, one per day of the window, refusing a gap or a stray day.\"\"\"\n    rows = json.loads(Path(path).read_text(encoding=\"utf-8\"))\n    daily: dict[date, int] = {}\n    for row in rows:\n        day = date.fromisoformat(row[\"day\"][:10])\n        if row[\"day\"][10:] != \"T00:00:00.000\" or day in daily:\n            raise ValueError(f\"unexpected row {row!r}\")\n        daily[day] = int(row[\"complaints\"])\n    expected = {FIRST_DAY + timedelta(days=n) for n in range((LAST_DAY - FIRST_DAY).days + 1)}\n    if set(daily) != expected:\n        raise ValueError(f\"the snapshot does not hold exactly the days {FIRST_DAY} to {LAST_DAY}\")\n    return daily\n\n\n@app.function\ndef weekly_totals(daily: dict[date, int], week_starts_on: int = 0) -> list[tuple[date, int]]:\n    \"\"\"Seven-day sums ``(first day, total)``, for every whole week inside the window.\n\n    ``week_starts_on`` is a ``date.weekday()``: 0 for Monday weeks (the notebook's), 6 for Sunday weeks.\n    \"\"\"\n    first = min(daily)\n    while first.weekday() != week_starts_on:\n        first += timedelta(days=1)\n    weeks = []\n    while first + timedelta(days=6) <= max(daily):\n        weeks.append((first, sum(daily[first + timedelta(days=n)] for n in range(7))))\n        first += timedelta(days=7)\n    return weeks\n\n\n@app.function\ndef findings(weeks: list[tuple[date, int]]) -> dict[str, object]:\n    \"\"\"The numbers the claims state: the peak week, the low week and the total.\"\"\"\n    peak = max(weeks, key=lambda week: week[1])\n    low = min(weeks, key=lambda week: week[1])\n    return {\n        \"weeks\": len(weeks),\n        \"peak_week\": peak[0],\n        \"peak\": peak[1],\n        \"low_week\": low[0],\n        \"low\": low[1],\n        \"total\": sum(total for _, total in weeks),\n    }\n\n\n@app.function\ndef render_svg(weeks: list[tuple[date, int]]) -> str:\n    \"\"\"The weekly series as an SVG bar chart: integer arithmetic and fixed formatting only, so the\n    bytes do not depend on the platform, a font or a plotting library.\"\"\"\n    width, height, left, right, top, bottom = 760, 360, 64, 16, 40, 48\n    plot_w, plot_h = width - left - right, height - top - bottom\n    step = 1000\n    ceiling = -(-max(total for _, total in weeks) // step) * step\n    bar = plot_w / len(weeks)\n\n    def y(value: int) -> str:\n        return f\"{top + plot_h - plot_h * value / ceiling:.1f}\"\n\n    lines = [\n        (\n            f'<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{width}\" height=\"{height}\" '\n            f'viewBox=\"0 0 {width} {height}\" font-family=\"sans-serif\" font-size=\"11\">'\n        ),\n        f\"<title>311 noise complaints per week, Monday weeks from {weeks[0][0]} to {weeks[-1][0]}</title>\",\n        f'<rect x=\"0\" y=\"0\" width=\"{width}\" height=\"{height}\" fill=\"#ffffff\"/>',\n        f'<text x=\"{left}\" y=\"24\" font-size=\"14\">311 noise complaints per week, NYC, 2025 (Monday weeks)</text>',\n    ]\n    for tick in range(0, ceiling + 1, ceiling // 5):\n        lines.append(\n            f'<line x1=\"{left}\" y1=\"{y(tick)}\" x2=\"{width - right}\" y2=\"{y(tick)}\" stroke=\"#dddddd\"/>'\n            f'<text x=\"{left - 6}\" y=\"{y(tick)}\" text-anchor=\"end\" dominant-baseline=\"middle\">{tick:,}</text>'\n        )\n    for i, (first, total) in enumerate(weeks):\n        x = left + i * bar\n        lines.append(\n            f'<rect x=\"{x + 1:.1f}\" y=\"{y(total)}\" width=\"{bar - 2:.1f}\" height=\"{plot_h * total / ceiling:.1f}\" '\n            f'fill=\"#3b6ea5\"><title>week of {first}: {total:,}</title></rect>'\n        )\n        if first.day <= 7:\n            lines.append(f'<text x=\"{x + 1:.1f}\" y=\"{top + plot_h + 16}\">{first.strftime(\"%b\")}</text>')\n    lines.append(f'<line x1=\"{left}\" y1=\"{top + plot_h}\" x2=\"{width - right}\" y2=\"{top + plot_h}\" stroke=\"#333333\"/>')\n    lines.append(\n        f'<text x=\"{left}\" y=\"{height - 10}\" fill=\"#555555\">Source: NYC Open Data, 311 Service Requests '\n        f\"(erm2-nwe9), complaint types starting &quot;Noise&quot;; daily counts summed by week.</text>\"\n    )\n    lines.append(\"</svg>\")\n    return \"\\n\".join(lines) + \"\\n\"\n\n\n@app.function\ndef vega_lite(weeks: list[tuple[date, int]]) -> str:\n    \"\"\"A Vega-Lite spec of the weekly series, with the data inline, as stable JSON text.\"\"\"\n    spec = {\n        \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n        \"description\": \"311 noise complaints per week, NYC, 2025: Monday weeks summed from daily counts.\",\n        \"title\": \"311 noise complaints per week, NYC, 2025 (Monday weeks)\",\n        \"width\": 680,\n        \"height\": 280,\n        \"data\": {\"values\": [{\"week\": first.isoformat(), \"complaints\": total} for first, total in weeks]},\n        \"mark\": {\"type\": \"bar\", \"tooltip\": True},\n        \"encoding\": {\n            \"x\": {\"field\": \"week\", \"type\": \"temporal\", \"timeUnit\": \"yearmonthdate\", \"title\": \"Week starting (Monday)\"},\n            \"y\": {\"field\": \"complaints\", \"type\": \"quantitative\", \"title\": \"Complaints\"},\n        },\n    }\n    return json.dumps(spec, indent=2, ensure_ascii=False) + \"\\n\"\n\n\n@app.cell\ndef _():\n    import marimo as mo\n\n    return (mo,)\n\n\n@app.cell\ndef _(mo):\n    here = Path(mo.notebook_dir() or Path(__file__).resolve().parent)\n    daily = load_daily(here / SNAPSHOT)\n    weeks = weekly_totals(daily)\n    found = findings(weeks)\n    return found, here, weeks\n\n\n@app.cell\ndef _(here, weeks):\n    (here / CHART).write_text(render_svg(weeks), encoding=\"utf-8\")\n    (here / SPEC).write_text(vega_lite(weeks), encoding=\"utf-8\")\n\n\n@app.cell\ndef _(found, mo, weeks):\n    mo.md(\n        f\"\"\"\n        # How weekly noise complaints to 311 moved across 2025\n\n        The snapshot holds {sum(total for _, total in weeks):,} noise complaints over\n        {found[\"weeks\"]} Monday-to-Sunday weeks, {FIRST_DAY} to {LAST_DAY}.\n\n        1. **The peak week** began on Monday {found[\"peak_week\"]}, with {found[\"peak\"]:,} complaints.\n        2. **The low week** began on Monday {found[\"low_week\"]}, with {found[\"low\"]:,} complaints.\n        3. **The total** across the {found[\"weeks\"]} weeks is {found[\"total\"]:,} complaints.\n\n        ![weekly chart]({CHART})\n        \"\"\"\n    )\n\n\nif __name__ == \"__main__\":\n    app.run()\n",
+    "trace": {
+      "resourceSpans": []
+    },
+    "summary": "A Marimo notebook that sums the snapshot's daily counts of 311 noise complaints into 51 Monday weeks of 2025, states three claims and writes the chart and the Vega-Lite spec.",
+    "provenance": {
+      "@context": {
+        "prov": "http://www.w3.org/ns/prov#"
+      },
+      "@graph": [
+        {
+          "@id": "urn:org.typedstandards.notebook:envelope:ccb94bf776f52cf89842a66792d6895b110ce24b6cebf50cde98517011c40182",
+          "@type": "prov:Entity"
+        },
+        {
+          "@id": "urn:org.typedstandards.notebook:record:notebook-v2",
+          "@type": "prov:Entity",
+          "prov:wasRevisionOf": {
+            "@id": "urn:org.typedstandards.notebook:envelope:ccb94bf776f52cf89842a66792d6895b110ce24b6cebf50cde98517011c40182"
+          }
+        }
+      ]
+    },
+    "extensions": {
+      "org.typedstandards.notebook": {
+        "role": "analysis",
+        "restates": "ccb94bf776f52cf89842a66792d6895b110ce24b6cebf50cde98517011c40182"
+      }
+    },
+    "contentHash": {
+      "sha256": "3776e343bb68b22eb5ae812fb3f95106798319308ddafa2848c9e7ca514e3dcb"
+    }
+  },
+  "envelopeHash": "34a2e02d91f0a72a5c57016e04e0d48bb25b637b22494234610c4aba2f6accf8",
+  "signature": {
+    "signature": "nN/wwOWZs26sP7S9tfrQJailwvGDOV+m5rmU5n7VVnvLHYoxwsBTBzRvlGHLR0kGKkH86g0/jt/TjERWkOcdCg==",
+    "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  }
+}

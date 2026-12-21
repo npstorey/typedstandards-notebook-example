@@ -1,0 +1,66 @@
+{
+  "type": "content/analysis/v1",
+  "producerProfile": "scripted-recomputation/notebook-example",
+  "captureMethod": "script-run",
+  "prompt": "Sign the Marimo notebook analysis/noise_weekly.py as the file at the commit that added the analysis. It restates notebook, which was signed without the queries entry and trace the scripted-recomputation profile requires.",
+  "promptVisibility": "full_text",
+  "queries": [
+    {
+      "tool": "git",
+      "operationType": "retrieve",
+      "arguments": {
+        "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
+        "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
+        "path": "analysis/noise_weekly.py",
+        "inputs": [
+          {
+            "path": "analysis/noise_weekly.py",
+            "sha256": "3776e343bb68b22eb5ae812fb3f95106798319308ddafa2848c9e7ca514e3dcb"
+          }
+        ]
+      }
+    }
+  ],
+  "dataSources": [],
+  "cost": {
+    "model": "none"
+  },
+  "skillMetadata": {},
+  "trace": {
+    "resourceSpans": []
+  },
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example"
+  },
+  "summary": "A Marimo notebook that sums the snapshot's daily counts of 311 noise complaints into 51 Monday weeks of 2025, states three claims and writes the chart and the Vega-Lite spec.",
+  "vcsRef": {
+    "repoUrl": "https://github.com/npstorey/typedstandards-notebook-example",
+    "commitSha": "b3140a5ec3929915d930ceafcd9e3e51ca046e49",
+    "path": "analysis/noise_weekly.py"
+  },
+  "provenance": {
+    "@context": {
+      "prov": "http://www.w3.org/ns/prov#"
+    },
+    "@graph": [
+      {
+        "@id": "urn:org.typedstandards.notebook:envelope:ccb94bf776f52cf89842a66792d6895b110ce24b6cebf50cde98517011c40182",
+        "@type": "prov:Entity"
+      },
+      {
+        "@id": "urn:org.typedstandards.notebook:record:notebook-v2",
+        "@type": "prov:Entity",
+        "prov:wasRevisionOf": {
+          "@id": "urn:org.typedstandards.notebook:envelope:ccb94bf776f52cf89842a66792d6895b110ce24b6cebf50cde98517011c40182"
+        }
+      }
+    ]
+  },
+  "extensions": {
+    "org.typedstandards.notebook": {
+      "role": "analysis",
+      "restates": "ccb94bf776f52cf89842a66792d6895b110ce24b6cebf50cde98517011c40182"
+    }
+  }
+}

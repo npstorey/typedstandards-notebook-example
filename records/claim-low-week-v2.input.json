@@ -1,0 +1,64 @@
+{
+  "type": "content/analysis/v1",
+  "producerProfile": "scripted-recomputation/notebook-example",
+  "captureMethod": "script-run",
+  "prompt": "Sign the claim claims/low-week.md. It restates claim-low-week, which was signed without the queries entry and trace the scripted-recomputation profile requires.",
+  "promptVisibility": "full_text",
+  "queries": [
+    {
+      "tool": "analysis/noise_weekly.py",
+      "operationType": "call",
+      "arguments": {
+        "call": "weekly_totals(load_daily(path))",
+        "path": "analysis/data/noise-daily-2025.json",
+        "inputs": [
+          {
+            "path": "analysis/noise_weekly.py",
+            "sha256": "3776e343bb68b22eb5ae812fb3f95106798319308ddafa2848c9e7ca514e3dcb"
+          },
+          {
+            "path": "analysis/data/noise-daily-2025.json",
+            "sha256": "61a434a1e5a0e2a957ae4c88c29f0aa757a3f9cc1322d8cd341421a94d28c300"
+          }
+        ]
+      }
+    }
+  ],
+  "dataSources": [],
+  "cost": {
+    "model": "none"
+  },
+  "skillMetadata": {},
+  "trace": {
+    "resourceSpans": []
+  },
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example"
+  },
+  "summary": "The week with the fewest noise complaints, counting Monday weeks: from Monday 2025-02-10, 9,000.",
+  "provenance": {
+    "@context": {
+      "prov": "http://www.w3.org/ns/prov#"
+    },
+    "@graph": [
+      {
+        "@id": "urn:org.typedstandards.notebook:envelope:003970cb04438549421e7bd79cf4725a6c5b436db57ad1c0799c30fc4a8c73c2",
+        "@type": "prov:Entity"
+      },
+      {
+        "@id": "urn:org.typedstandards.notebook:record:claim-low-week-v2",
+        "@type": "prov:Entity",
+        "prov:wasRevisionOf": {
+          "@id": "urn:org.typedstandards.notebook:envelope:003970cb04438549421e7bd79cf4725a6c5b436db57ad1c0799c30fc4a8c73c2"
+        }
+      }
+    ]
+  },
+  "extensions": {
+    "org.typedstandards.notebook": {
+      "role": "claim",
+      "restates": "003970cb04438549421e7bd79cf4725a6c5b436db57ad1c0799c30fc4a8c73c2"
+    }
+  }
+}

@@ -8,13 +8,17 @@ signed records from GitHub Pages through the
 [`@typedstandards/host-core`](https://www.npmjs.com/package/@typedstandards/host-core). It is
 served at `https://notebook.typedstandards.org`.
 
-[![Verify this record with Typed Standards](https://typedstandards.org/badge/typed-standards-verify.svg)](<https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook.bundle.json>)
+[![Verify this record with Typed Standards](https://typedstandards.org/badge/typed-standards-verify.svg)](<https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook-v2.bundle.json>)
 
-**Status.** The records are signed: eight records under the publisher's key
-(`did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr`), one of them withdrawn on purpose and restated, one corroboration under a second key,
-and the host's declaration. The host template's placeholder note is gone. The site goes live
-once Pages serves `docs/` at the custom domain; the second pin of the query is still to come
-([rerunning a pin](#rerunning-a-pin-against-a-moved-source)).
+**Status.** The records are signed: fifteen records under the publisher's key
+(`did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr`), two corroborations under a second
+key, and the host's declaration. Eight records are withdrawn, each with its reason: one claim on
+purpose, to show the lifecycle, and the seven other records of the first signing because they were
+signed nonconformant to their profile; each is restated by a record that names it
+([why seven records are signed twice](#why-seven-records-are-signed-twice)). Pages serves `docs/`
+at the custom domain. The query's second pin, a day after the first, and a current-week query
+pinned before and after a portal load, whose digest moved, are recorded under
+[rerunning a pin](#rerunning-a-pin-against-a-moved-source).
 
 ## The analysis
 
@@ -67,8 +71,10 @@ It is:
   its own identity. Every record is `content/analysis/v1` under the
   `scripted-recomputation` producer profile, its file's exact bytes signed inline under
   `raw-bytes/v1`.
-- **A lifecycle, shown once each way.** One claim is withdrawn, on purpose and saying so, and
-  restated by a new record that names it; one claim is corroborated under a second key.
+- **A lifecycle, shown once each way, and once for real.** One claim is withdrawn, on purpose and
+  saying so, and restated by a new record that names it; one claim is corroborated under a second
+  key. Then seven records signed nonconformant to their profile are each withdrawn and restated in
+  the same way ([why seven records are signed twice](#why-seven-records-are-signed-twice)).
 - **A host that declares itself.** The publisher's key also signs this host's declaration, served
   at `/.well-known/typed-host.json`, which asks typedstandards.org to list the host
   ([declaring this host](#declaring-this-host)).
@@ -218,6 +224,8 @@ It refuses, writing nothing:
 
 - a record whose file is no longer the file it signed (a signed record cannot change: withdraw it
   and sign a restatement);
+- a record with no `steps` and no `pins`: the profile needs at least one `queries` entry
+  ([each record's step](#each-records-step)), and a step whose input does not exist;
 - a restatement whose predecessor the plan does not withdraw;
 - a file over 10 MiB (sign a retrieval manifest instead);
 - records signed by more than one key (host-core serves one signer per registry), or a
@@ -257,7 +265,8 @@ A record:
 | `prompt` | The record's prompt, signed in full. |
 | `summary` | Optional: a short summary, signed. |
 | `vcsRef` | Optional: `{repoUrl, commitSha, path, ref?}`, signed as given: the file's source revision. |
-| `pins` | Optional: the paths of retrieval entries that `typedstandards.pin(url, save=<file>)` wrote (`<file>.pin.json`); each becomes an entry of the record's `queries[]`. |
+| `steps` | Optional: the steps that produced or obtained the file, each `{tool, operationType, inputs, arguments?}`: the program, what it did, the paths of the files it read, and any further arguments, signed as given. Each becomes an entry of the record's `queries[]`, with every input pinned by SHA-256 under `arguments.inputs` ([each record's step](#each-records-step)). |
+| `pins` | Optional: the paths of retrieval entries that `typedstandards.pin(url, save=<file>)` wrote (`<file>.pin.json`); each becomes an entry of the record's `queries[]`, after the steps' entries. A record the plan signs needs a step or a pin. |
 | `dataSources` | Optional: entries for the record's `dataSources[]`, signed as given. |
 | `restates` | Optional: the name of the record this one restates. That record must be withdrawn in the same plan. |
 | `withdraw` | Optional: `{reason}`. The publisher's run withdraws the record with this reason. Once signed, a withdrawal stays in the plan. |
@@ -285,20 +294,53 @@ whose terms do not allow a copy, is signed as a small manifest instead (its URL,
 length and retrieval time), with the snapshot not committed; the manifest's digest is then a
 signed assertion no check recomputes.
 
+### Each record's step
+
+Every record is `scripted-recomputation`, whose spec section (v0.1.20, §8.7.5 item 7) requires
+`queries` to hold at least one entry, recording a step that produced or obtained the content (a
+program run, or a retrieval), and `trace` to be `{"resourceSpans": []}` when no trace was captured.
+Each entry should name the program in `tool` and pin each input it read by SHA-256. The script
+writes that trace in every record, and builds each step's entry from the plan, pinning every input
+by its ordinary SHA-256 (`shasum -a 256 <path>` gives the same digest). The entry each record
+carries says how its file came to be:
+
+| Role | Record | The entry | Why that step |
+|---|---|---|---|
+| `analysis` | `notebook-v2` | `tool` `git`, `retrieve`: the file at the analysis commit (`repoUrl`, `commitSha`, `path`), pinned. | The notebook was written by hand and committed; signing reads it as the file at that commit, and a test holds the file to the commit's bytes. |
+| `dashboard-source`, `graph-file` | `dashboard-v2`, `chart-v2` | `tool` `analysis/noise_weekly.py`, `run`: `uv run analysis/noise_weekly.py`, with the notebook and the snapshot pinned. | The notebook's run over the snapshot wrote both files; a test holds them to a fresh render. |
+| `retrieval` | `snapshot-v2` | Its retrieval pin: `tool` `typedstandards.pin`, `retrieve`, with the URL and the SHA-256 of what it served. | `pin` fetched the snapshot and saved it. |
+| `claim` | `claim-peak-week-restated-v2`, `claim-low-week-v2`, `claim-total-v2` | `tool` `analysis/noise_weekly.py`, `call`: the call the claim names (`weekly_totals(load_daily(path))`, or `findings(...)["total"]`), with the notebook and the snapshot pinned. | Each claim file states that call's result, written by hand; a test recomputes it. |
+
+### Why seven records are signed twice
+
+The first signing gave seven records `queries` `[]` (the snapshot: its retrieval pin alone) and
+every record `trace` `{}`, short of §8.7.5 item 7. A signed record cannot change, so the plan
+withdraws each of the seven under the publisher's key, with a reason that says it is nonconformant
+to its profile, and signs a replacement, `<name>-v2`, over the same file: the same bytes and content
+hash, the step the table above names, and the empty OTel-shaped trace. Each replacement restates
+its predecessor as `claim-peak-week-restated` restates `claim-peak-week`, naming its envelope hash
+(see how a restatement names its predecessor, above). The corroborator's key corroborates
+`claim-peak-week-restated-v2` with the first corroboration's scope and reasoning; the first
+corroboration stays served. `claim-peak-week`, withdrawn on purpose, stays as it is: it is not
+signed again, and its own `queries` `[]` and `trace` `{}` stay in its bundle beside its withdrawal.
+No check reads either field, so every first-signing record still verifies; the withdrawal is the
+publisher's statement that it falls short of its profile.
+
 ## The pinned files
 
-The three source records name the commit that added the analysis,
+The source records, `notebook`, `dashboard` and `chart` and their replacements `notebook-v2`,
+`dashboard-v2` and `chart-v2`, name the commit that added the analysis,
 [`b3140a5ec3929915d930ceafcd9e3e51ca046e49`](https://github.com/npstorey/typedstandards-notebook-example/commit/b3140a5ec3929915d930ceafcd9e3e51ca046e49), in `vcsRef`
-(`repoUrl`, `commitSha`, `path`). The snapshot, a retrieval record, names its source in its pin
-instead; the same commit added it. Each file's SHA-256 is the record's signed content hash;
+(`repoUrl`, `commitSha`, `path`). The snapshot, a retrieval record (`snapshot`, and
+`snapshot-v2`), names its source in its pin instead; the same commit added it. Each file's SHA-256 is the record's signed content hash;
 recompute it from the commit with `git show b3140a5ec392:<path> | shasum -a 256`.
 
 | Path at the commit | Role | Record | SHA-256 |
 |---|---|---|---|
-| `analysis/noise_weekly.py` | `analysis` | `notebook` | `3776e343bb68b22eb5ae812fb3f95106798319308ddafa2848c9e7ca514e3dcb` |
-| `analysis/dashboard.vl.json` | `dashboard-source` | `dashboard` | `b03d0e609a518296ad721a8c9972456371154aa68c54786979021f2ce532239f` |
-| `analysis/weekly.svg` | `graph-file` | `chart` | `a49accd6a495f532f0f6fda916ad3cf761b2be3627ba23289e44ea08c0dab113` |
-| `analysis/data/noise-daily-2025.json` | `retrieval` | `snapshot` | `61a434a1e5a0e2a957ae4c88c29f0aa757a3f9cc1322d8cd341421a94d28c300` |
+| `analysis/noise_weekly.py` | `analysis` | `notebook-v2` (and `notebook`, withdrawn) | `3776e343bb68b22eb5ae812fb3f95106798319308ddafa2848c9e7ca514e3dcb` |
+| `analysis/dashboard.vl.json` | `dashboard-source` | `dashboard-v2` (and `dashboard`, withdrawn) | `b03d0e609a518296ad721a8c9972456371154aa68c54786979021f2ce532239f` |
+| `analysis/weekly.svg` | `graph-file` | `chart-v2` (and `chart`, withdrawn) | `a49accd6a495f532f0f6fda916ad3cf761b2be3627ba23289e44ea08c0dab113` |
+| `analysis/data/noise-daily-2025.json` | `retrieval` | `snapshot-v2` (and `snapshot`, withdrawn) | `61a434a1e5a0e2a957ae4c88c29f0aa757a3f9cc1322d8cd341421a94d28c300` |
 
 The claim files are not pinned to a commit; their content hashes are in the records' bundles, and
 `claims/` holds them as signed (added at `21df2308af55`).
@@ -310,9 +352,9 @@ Each claim file states one, and a test recomputes its number from the snapshot.
 
 | The notebook's finding | Claim file | Record |
 |---|---|---|
-| 1. The peak week began on Monday 2025-01-06, with 31,282 complaints. | `claims/peak-week-restated.md` | `claim-peak-week-restated` (restates `claim-peak-week`) |
-| 2. The low week began on Monday 2025-02-10, with 9,000 complaints. | `claims/low-week.md` | `claim-low-week` |
-| 3. The total across the 51 weeks is 803,385 complaints. | `claims/total.md` | `claim-total` |
+| 1. The peak week began on Monday 2025-01-06, with 31,282 complaints. | `claims/peak-week-restated.md` | `claim-peak-week-restated-v2` (restates `claim-peak-week-restated`, which restates `claim-peak-week`) |
+| 2. The low week began on Monday 2025-02-10, with 9,000 complaints. | `claims/low-week.md` | `claim-low-week-v2` (restates `claim-low-week`) |
+| 3. The total across the 51 weeks is 803,385 complaints. | `claims/total.md` | `claim-total-v2` (restates `claim-total`) |
 | (none: Sunday-to-Saturday weeks are not the notebook's) | `claims/peak-week.md` | `claim-peak-week`, withdrawn |
 
 ## The records
@@ -321,17 +363,28 @@ As `docs/records.json` lists them, each signed by `did:key:z6Mks6RvkXUVzpv8LcEym
 
 | Record | Role | What it is | Status | Bundle | Envelope hash |
 |---|---|---|---|---|---|
-| `notebook` | `analysis` | The Marimo notebook | active | [`bundles/notebook.bundle.json`](https://notebook.typedstandards.org/bundles/notebook.bundle.json) | `ccb94bf776f52cf89842a66792d6895b110ce24b6cebf50cde98517011c40182` |
-| `dashboard` | `dashboard-source` | The Vega-Lite spec | active | [`bundles/dashboard.bundle.json`](https://notebook.typedstandards.org/bundles/dashboard.bundle.json) | `f6df49cc64b92f13f5a54cbc15a0cb395c176f03d4c95c545592e0258331f372` |
-| `chart` | `graph-file` | The weekly chart | active | [`bundles/chart.bundle.json`](https://notebook.typedstandards.org/bundles/chart.bundle.json) | `9509b7e8df8a76bf579f27760d954398bbf6092589bf7a1fdad70d0ff3ad0a81` |
-| `snapshot` | `retrieval` | The portal's daily counts, as pinned | active | [`bundles/snapshot.bundle.json`](https://notebook.typedstandards.org/bundles/snapshot.bundle.json) | `71236bc650f6f87123e28175f16e8df8d6167c7044029cc7982c19b87620b9a0` |
+| `notebook` | `analysis` | The Marimo notebook | withdrawn (reason below) | [`bundles/notebook.bundle.json`](https://notebook.typedstandards.org/bundles/notebook.bundle.json) | `ccb94bf776f52cf89842a66792d6895b110ce24b6cebf50cde98517011c40182` |
+| `dashboard` | `dashboard-source` | The Vega-Lite spec | withdrawn (reason below) | [`bundles/dashboard.bundle.json`](https://notebook.typedstandards.org/bundles/dashboard.bundle.json) | `f6df49cc64b92f13f5a54cbc15a0cb395c176f03d4c95c545592e0258331f372` |
+| `chart` | `graph-file` | The weekly chart | withdrawn (reason below) | [`bundles/chart.bundle.json`](https://notebook.typedstandards.org/bundles/chart.bundle.json) | `9509b7e8df8a76bf579f27760d954398bbf6092589bf7a1fdad70d0ff3ad0a81` |
+| `snapshot` | `retrieval` | The portal's daily counts, as pinned | withdrawn (reason below) | [`bundles/snapshot.bundle.json`](https://notebook.typedstandards.org/bundles/snapshot.bundle.json) | `71236bc650f6f87123e28175f16e8df8d6167c7044029cc7982c19b87620b9a0` |
 | `claim-peak-week` | `claim` | The peak week, Sunday weeks | withdrawn (reason below) | [`bundles/claim-peak-week.bundle.json`](https://notebook.typedstandards.org/bundles/claim-peak-week.bundle.json) | `2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e` |
-| `claim-peak-week-restated` | `claim` | The peak week, restated | active | [`bundles/claim-peak-week-restated.bundle.json`](https://notebook.typedstandards.org/bundles/claim-peak-week-restated.bundle.json) | `20ddce7088e2ea4748c2fa4cf5623c1fbd602cfec2f7eb1e78f9b9be58b7f5e7` |
-| `claim-low-week` | `claim` | The low week | active | [`bundles/claim-low-week.bundle.json`](https://notebook.typedstandards.org/bundles/claim-low-week.bundle.json) | `003970cb04438549421e7bd79cf4725a6c5b436db57ad1c0799c30fc4a8c73c2` |
-| `claim-total` | `claim` | The total | active | [`bundles/claim-total.bundle.json`](https://notebook.typedstandards.org/bundles/claim-total.bundle.json) | `76e97c6429770baf9f96df0fda14288aa5f47dd9240ad4a2dff6ed0ff70d89ad` |
+| `claim-peak-week-restated` | `claim` | The peak week, restated | withdrawn (reason below) | [`bundles/claim-peak-week-restated.bundle.json`](https://notebook.typedstandards.org/bundles/claim-peak-week-restated.bundle.json) | `20ddce7088e2ea4748c2fa4cf5623c1fbd602cfec2f7eb1e78f9b9be58b7f5e7` |
+| `claim-low-week` | `claim` | The low week | withdrawn (reason below) | [`bundles/claim-low-week.bundle.json`](https://notebook.typedstandards.org/bundles/claim-low-week.bundle.json) | `003970cb04438549421e7bd79cf4725a6c5b436db57ad1c0799c30fc4a8c73c2` |
+| `claim-total` | `claim` | The total | withdrawn (reason below) | [`bundles/claim-total.bundle.json`](https://notebook.typedstandards.org/bundles/claim-total.bundle.json) | `76e97c6429770baf9f96df0fda14288aa5f47dd9240ad4a2dff6ed0ff70d89ad` |
+| `notebook-v2` | `analysis` | The Marimo notebook (replacement) | active | [`bundles/notebook-v2.bundle.json`](https://notebook.typedstandards.org/bundles/notebook-v2.bundle.json) | `34a2e02d91f0a72a5c57016e04e0d48bb25b637b22494234610c4aba2f6accf8` |
+| `dashboard-v2` | `dashboard-source` | The Vega-Lite spec (replacement) | active | [`bundles/dashboard-v2.bundle.json`](https://notebook.typedstandards.org/bundles/dashboard-v2.bundle.json) | `86add54e10dd461ce86b854b13ba0cb270d3fdb9ca829ea33c9ac5272974d347` |
+| `chart-v2` | `graph-file` | The weekly chart (replacement) | active | [`bundles/chart-v2.bundle.json`](https://notebook.typedstandards.org/bundles/chart-v2.bundle.json) | `266a3aabcfcdcba4c1b47cba12f5a0990a16c3f8be336e70bd3fb3bebf2713b9` |
+| `snapshot-v2` | `retrieval` | The portal's daily counts, as pinned (replacement) | active | [`bundles/snapshot-v2.bundle.json`](https://notebook.typedstandards.org/bundles/snapshot-v2.bundle.json) | `da625432f0730e3a86c10dc2d5049d8f37b6929ae034eb00bff4ccfd1074ce2c` |
+| `claim-peak-week-restated-v2` | `claim` | The peak week, restated (replacement) | active | [`bundles/claim-peak-week-restated-v2.bundle.json`](https://notebook.typedstandards.org/bundles/claim-peak-week-restated-v2.bundle.json) | `f48673c769ca4ee2e26620810f5cf5f3737ea99322a49d18c18b232c8e488f12` |
+| `claim-low-week-v2` | `claim` | The low week (replacement) | active | [`bundles/claim-low-week-v2.bundle.json`](https://notebook.typedstandards.org/bundles/claim-low-week-v2.bundle.json) | `a1e6b7bb3c4dbf7ad284da88f18a28a2ab88d865d90f3f3418fc476904bd850f` |
+| `claim-total-v2` | `claim` | The total (replacement) | active | [`bundles/claim-total-v2.bundle.json`](https://notebook.typedstandards.org/bundles/claim-total-v2.bundle.json) | `33391191a5f2d50501c3492239a63b939d9625245f355336a9f25db9d390646e` |
 
-`claim-peak-week` is withdrawn under the publisher's key (`records/claim-peak-week.withdrawal.json`,
-carried in its bundle's `lifecycleAttestations`), with this reason:
+Each withdrawn record is withdrawn under the publisher's key (`records/<name>.withdrawal.json`,
+carried in its bundle's `lifecycleAttestations`). The seven records of the first signing that
+`-v2` records replace are withdrawn as nonconformant to their profile; each reason, in full in
+`signing-plan.json` and in its withdrawal, says which fields the record was signed with and names
+its replacement ([why seven records are signed twice](#why-seven-records-are-signed-twice)).
+`claim-peak-week` is withdrawn on purpose, with this reason:
 
 > Withdrawn on purpose, to show the lifecycle: this claim counts weeks Sunday to Saturday, while the notebook sums Monday weeks, so its peak week (from Sunday 2025-11-30, 24,276 complaints) is not the notebook's. Restated by claim-peak-week-restated: the week from Monday 2025-01-06, 31,282 complaints.
 
@@ -343,7 +396,11 @@ The host's declaration, `records/host-declaration.signed.json` (envelope hash
 
 | Target | nodeId | Signer | Files |
 |---|---|---|---|
-| `claim-peak-week-restated` | `755c53f387495ebefe4dee4887873b0ebc3bc0a9ea6d9b44da05171028273dfc` | `did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT` (the corroborator's key, not the publisher's) | `docs/attestations/claim-peak-week-restated-corroboration.json`, `docs/attestations/claim-peak-week-restated-corroboration.attest-stderr.txt` |
+| `claim-peak-week-restated` (withdrawn) | `755c53f387495ebefe4dee4887873b0ebc3bc0a9ea6d9b44da05171028273dfc` | `did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT` (the corroborator's key, not the publisher's) | `docs/attestations/claim-peak-week-restated-corroboration.json`, `docs/attestations/claim-peak-week-restated-corroboration.attest-stderr.txt` |
+| `claim-peak-week-restated-v2` | `473e826d37a9ec9d1c8a7225ce5160251f118824871b89123e934985cf356833` | `did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT` (the corroborator's key) | `docs/attestations/claim-peak-week-restated-v2-corroboration.json`, `docs/attestations/claim-peak-week-restated-v2-corroboration.attest-stderr.txt` |
+
+The first corroboration attests a record that is now withdrawn, and it stays served as it was. The
+corroborator re-attested the replacement with the same scope and reasoning.
 
 The corroboration is signed with `attest` under the corroborator's key. `attest` checks the node
 offline before it prints it (`checkAttestationNode`), and the signing script keeps what it
@@ -411,7 +468,7 @@ record signed, from the pin of 2026-12-19 at 20:51:26.495Z. The portal's `rowsUp
 from `1797647653` (2026-12-19T02:34:13Z) to `1797733981` (2026-12-20T02:33:01Z): the dataset was
 reloaded between the two pins, and the 2025 rows this query reads came back byte for byte the same.
 
-**A query whose window ends this week: also the same digest, twice.** The same `$select`, `$where`
+**A query whose window ends this week: the same digest twice, then a moved one.** The same `$select`, `$where`
 type filter, `$group` and `$order`, with `created_date` from 2026-12-14T00:00:00 to
 2026-12-20T23:59:59:
 
@@ -423,11 +480,21 @@ https://data.cityofnewyork.us/resource/erm2-nwe9.json?$select=date_trunc_ymd(cre
 |---|---|---|---|---|
 | 2026-12-20T16:53:07.872Z | 200 | 330 | `46bee5392bb80e13781eabaff1dada9a2f2273de01d024d0acfbbc33dca05218` | `1797733981` |
 | 2026-12-20T17:09:14.821Z | 200 | 330 | `46bee5392bb80e13781eabaff1dada9a2f2273de01d024d0acfbbc33dca05218` | `1797733981` |
+| 2026-12-21T03:01:37.907Z | 200 | 385 | `1bb2d7665506df889ed5cdca8f1ad870efa23041d82b6eb01f75a1dede4d28f9` | `1797820339` |
 
-Both read six rows, 2026-12-14 to 2026-12-19; the last day counts 381 complaints, against 1,344
-to 1,700 on each of the five days before it. Both pins fall within one load of the dataset (the
-same `rowsUpdatedAt`), so they read the same bytes. These two pins are recorded here only: they
-are not committed as data, and no record signs them.
+The first two read six rows, 2026-12-14 to 2026-12-19; the last day counts 381 complaints, against 1,344
+to 1,700 on each of the five days before it. Those two pins fall within one load of the dataset (the
+same `rowsUpdatedAt`), so they read the same bytes.
+
+The third pin, one attempt after the next portal load, read a different digest. The portal's
+`rowsUpdatedAt` had moved from `1797733981` (2026-12-20T02:33:01Z) to `1797820339`
+(2026-12-21T02:32:19Z). It read seven rows, 2026-12-14 to 2026-12-20: 2026-12-19 now counts 2,116
+complaints where the first two pins read 381, and a row for 2026-12-20 counts 412. The rows for
+2026-12-14 to 2026-12-18 read 1,346, 1,344, 1,392, 1,496 and 1,700. The first two pins' bytes were
+not kept, so these five rows are compared with them only through the range above. The source
+changed under the same URL: one day's count grew, and a new day was added.
+
+These three pins are recorded here only: they are not committed as data, and no record signs them.
 
 **How to read a rerun.** A pin's digest belongs to one retrieval: what the source served at
 `fetchedAt`, under the portal load its `rowsUpdatedAt` names. A rerun that reads a different digest
@@ -439,33 +506,42 @@ source serves later.
 
 Under `https://notebook.typedstandards.org`, once Pages serves `docs/`:
 
-| Record | Bundle | Verifier |
-|---|---|---|
-| `notebook` | https://notebook.typedstandards.org/bundles/notebook.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook.bundle.json) |
-| `dashboard` | https://notebook.typedstandards.org/bundles/dashboard.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fdashboard.bundle.json) |
-| `chart` | https://notebook.typedstandards.org/bundles/chart.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fchart.bundle.json) |
-| `snapshot` | https://notebook.typedstandards.org/bundles/snapshot.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fsnapshot.bundle.json) |
-| `claim-peak-week` | https://notebook.typedstandards.org/bundles/claim-peak-week.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week.bundle.json) |
-| `claim-peak-week-restated` | https://notebook.typedstandards.org/bundles/claim-peak-week-restated.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week-restated.bundle.json) |
-| `claim-low-week` | https://notebook.typedstandards.org/bundles/claim-low-week.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-low-week.bundle.json) |
-| `claim-total` | https://notebook.typedstandards.org/bundles/claim-total.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-total.bundle.json) |
+| Record | Status | Bundle | Verifier |
+|---|---|---|---|
+| `notebook` | withdrawn | https://notebook.typedstandards.org/bundles/notebook.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook.bundle.json) |
+| `dashboard` | withdrawn | https://notebook.typedstandards.org/bundles/dashboard.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fdashboard.bundle.json) |
+| `chart` | withdrawn | https://notebook.typedstandards.org/bundles/chart.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fchart.bundle.json) |
+| `snapshot` | withdrawn | https://notebook.typedstandards.org/bundles/snapshot.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fsnapshot.bundle.json) |
+| `claim-peak-week` | withdrawn | https://notebook.typedstandards.org/bundles/claim-peak-week.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week.bundle.json) |
+| `claim-peak-week-restated` | withdrawn | https://notebook.typedstandards.org/bundles/claim-peak-week-restated.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week-restated.bundle.json) |
+| `claim-low-week` | withdrawn | https://notebook.typedstandards.org/bundles/claim-low-week.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-low-week.bundle.json) |
+| `claim-total` | withdrawn | https://notebook.typedstandards.org/bundles/claim-total.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-total.bundle.json) |
+| `notebook-v2` | active | https://notebook.typedstandards.org/bundles/notebook-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook-v2.bundle.json) |
+| `dashboard-v2` | active | https://notebook.typedstandards.org/bundles/dashboard-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fdashboard-v2.bundle.json) |
+| `chart-v2` | active | https://notebook.typedstandards.org/bundles/chart-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fchart-v2.bundle.json) |
+| `snapshot-v2` | active | https://notebook.typedstandards.org/bundles/snapshot-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fsnapshot-v2.bundle.json) |
+| `claim-peak-week-restated-v2` | active | https://notebook.typedstandards.org/bundles/claim-peak-week-restated-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week-restated-v2.bundle.json) |
+| `claim-low-week-v2` | active | https://notebook.typedstandards.org/bundles/claim-low-week-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-low-week-v2.bundle.json) |
+| `claim-total-v2` | active | https://notebook.typedstandards.org/bundles/claim-total-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-total-v2.bundle.json) |
 
 The index is `https://notebook.typedstandards.org/records.json`, the key registry `https://notebook.typedstandards.org/.well-known/typed-publisher.json`, the
-declaration `https://notebook.typedstandards.org/.well-known/typed-host.json`, and the corroboration
-`https://notebook.typedstandards.org/attestations/claim-peak-week-restated-corroboration.json`.
+declaration `https://notebook.typedstandards.org/.well-known/typed-host.json`, and the corroborations
+`https://notebook.typedstandards.org/attestations/claim-peak-week-restated-v2-corroboration.json` and
+`https://notebook.typedstandards.org/attestations/claim-peak-week-restated-corroboration.json` (of the
+withdrawn first signing).
 
 `npx typedstandards-host links` prints each record's URL, verifier link and badge, as HTML and as
 Markdown. The notebook's badge, at the top of this README:
 
 ```md
-[![Verify this record with Typed Standards](https://typedstandards.org/badge/typed-standards-verify.svg)](<https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook.bundle.json>)
+[![Verify this record with Typed Standards](https://typedstandards.org/badge/typed-standards-verify.svg)](<https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook-v2.bundle.json>)
 ```
 
 The browser verifier fetches a bundle from another origin, so each URL must answer with
 `Access-Control-Allow-Origin`. GitHub Pages sends `*`; check it once the site is live:
 
 ```sh
-curl -sI -H 'Origin: https://typedstandards.org' "https://notebook.typedstandards.org/bundles/notebook.bundle.json" | grep -i '^access-control-allow-origin'
+curl -sI -H 'Origin: https://typedstandards.org' "https://notebook.typedstandards.org/bundles/notebook-v2.bundle.json" | grep -i '^access-control-allow-origin'
 ```
 
 ## What the records prove
@@ -493,7 +569,9 @@ word.
 | The host's declaration | Attested (#1, #2), with the key's status the host's statement | `typedstandards.verify` checks the declaration's envelope hash and signature. Its key is active only in the registry this host serves (#5, read by `scripts/check_declaration.mjs`). Being listed by typedstandards.org is that index's decision, after its own check. |
 | A record's role | Asserted; the index's copy is the host's statement | Signed under `extensions["org.typedstandards.notebook"].role`; no check reads it. `host.json` and `records.json` repeat it for the display policy. |
 | The source revision (`vcsRef`) | Asserted; not fetched | The repository URL, commit and path are signed as given. No check fetches the repository or compares the file at that commit. The pin table lets a reader recompute each file's SHA-256 from the repository at that commit. |
-| The retrieval pins | Asserted | Each `queries[]` entry (URL, SHA-256, byte length, HTTP status, retrieval time, and a portal's `rowsUpdatedAt` where it gave one) is a signed assertion. No check fetches the URL or recomputes the digest (spec §8.7.5 item 7). An inline snapshot's bytes are attested as the record's output (#4); the claim that the URL served them rests on the signer's word. |
+| The retrieval pins | Asserted | Each retrieval entry in `queries[]` (URL, SHA-256, byte length, HTTP status, retrieval time, and a portal's `rowsUpdatedAt` where it gave one) is a signed assertion. No check fetches the URL or recomputes the digest (spec §8.7.5 item 7). An inline snapshot's bytes are attested as the record's output (#4); the claim that the URL served them rests on the signer's word. |
+| The step that produced each file | Asserted | Each step entry in `queries[]` names a program and pins each file it read by SHA-256 ([each record's step](#each-records-step)). No check reruns the program or recomputes an input's digest; the snapshot and the notebook are themselves signed records, so a reader can compare their content hashes with the pins. The trace `{"resourceSpans": []}` states that no trace was captured. |
+| Why seven records were withdrawn and restated | Asserted | Each withdrawal's reason says its record was signed nonconformant to the `scripted-recomputation` profile (spec §8.7.5 item 7). The fields it names, `queries` and `trace`, are in the withdrawn record's signed package for anyone to read; no check tests the profile's item 7, so the reason is the publisher's statement ([why seven records are signed twice](#why-seven-records-are-signed-twice)). |
 | The corroboration | Checked at signing; its `nodeId` in the index is the host's statement | `attest` checked the node's integrity and signature before printing it; the script keeps its stderr. It is served beside the bundle and not carried in it ([#122](https://github.com/npstorey/typedstandards/issues/122)); CLI 0.4.0 has no standalone check for it ([#120](https://github.com/npstorey/typedstandards/issues/120)). Its signer is a second pseudonymous `did:key`; that two keys signed does not show that two people did. |
 | The served files are what host-core builds | Checked by `check`, not by a verifier | `check` rebuilds `docs/` from `host.json` and `records/` and compares byte for byte. The bundle's view fields that are not copied from the package (the title, the visibility, `trustRegistryUrl` and the registry copy) are the host's. `verify` checks that every copied field equals the package's. |
 | The key is active | Host's statement | `.well-known/typed-publisher.json` lists the key as active from the first record's `createdAt`, and #5 reads `active`. That shows which host publishes the statement, not who holds the key. It is this example's statement, not a Typed Standards record, and not an endorsement by the specification or by typedstandards.org, although this host is a subdomain of it. |

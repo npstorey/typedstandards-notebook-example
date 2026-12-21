@@ -1,0 +1,9 @@
+{
+  "targetNodeId": "71236bc650f6f87123e28175f16e8df8d6167c7044029cc7982c19b87620b9a0",
+  "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with its retrieval pin in queries and trace {}. Its file is unchanged. Restated by snapshot-v2, whose queries record its retrieval pin.",
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example",
+    "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  }
+}

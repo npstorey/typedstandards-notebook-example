@@ -56,7 +56,9 @@ def _verify_one(docs: Path, record: dict[str, Any]) -> tuple[bool, str]:
 
 
 def check_declaration(docs: Path) -> tuple[bool, list[str]]:
-    """The served declaration: typedstandards.verify over it, then check_declaration.mjs's rules."""
+    """The served declaration: typedstandards.verify over it, then check_declaration.mjs's rules.
+    The directory is resolved once, so the rules, run with cwd=ROOT, read the same one."""
+    docs = docs.resolve()
     path = docs / DECLARATION_PATH
     try:
         result = typedstandards.verify(path)
@@ -78,7 +80,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--docs", type=Path, default=ROOT / "docs", help="the served directory (default: docs/)")
     args = parser.parse_args(argv)
-    docs: Path = args.docs
+    # Resolved once against the working directory: every read below, and check_declaration.mjs
+    # (run with cwd=ROOT), then names the same directory.
+    docs: Path = args.docs.resolve()
 
     try:
         index = json.loads((docs / "records.json").read_text(encoding="utf-8"))

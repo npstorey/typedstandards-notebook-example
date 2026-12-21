@@ -1,0 +1,88 @@
+{
+  "package": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "c931fa5c-1a4d-475b-bd95-c5ab9655c47a",
+      "createdAt": "2026-12-21T01:21:17.924Z",
+      "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "captureMethod": "script-run"
+    },
+    "producerProfile": "scripted-recomputation/notebook-example",
+    "type": "content/analysis/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example",
+      "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/raw-bytes/v1",
+    "prompt": {
+      "hash": "58ffda3d42b4c34fc882841a2101ba64607bdac8f02d536c1026c9027abad83b",
+      "visibility": "full_text",
+      "text": "Sign the claim claims/low-week.md. It restates claim-low-week, which was signed without the queries entry and trace the scripted-recomputation profile requires."
+    },
+    "queries": [
+      {
+        "tool": "analysis/noise_weekly.py",
+        "operationType": "call",
+        "arguments": {
+          "call": "weekly_totals(load_daily(path))",
+          "path": "analysis/data/noise-daily-2025.json",
+          "inputs": [
+            {
+              "path": "analysis/noise_weekly.py",
+              "sha256": "3776e343bb68b22eb5ae812fb3f95106798319308ddafa2848c9e7ca514e3dcb"
+            },
+            {
+              "path": "analysis/data/noise-daily-2025.json",
+              "sha256": "61a434a1e5a0e2a957ae4c88c29f0aa757a3f9cc1322d8cd341421a94d28c300"
+            }
+          ]
+        }
+      }
+    ],
+    "dataSources": [],
+    "cost": {
+      "model": "none"
+    },
+    "skillMetadata": {},
+    "output": "# The low week\n\nCounting weeks Monday to Sunday, the week with the fewest noise complaints to 311 in the snapshot\nbegan on Monday 2025-02-10, with 9,000 complaints.\n\nRecompute it from the snapshot `analysis/data/noise-daily-2025.json` with\n`weekly_totals(load_daily(path))` from `analysis/noise_weekly.py`.\n",
+    "trace": {
+      "resourceSpans": []
+    },
+    "summary": "The week with the fewest noise complaints, counting Monday weeks: from Monday 2025-02-10, 9,000.",
+    "provenance": {
+      "@context": {
+        "prov": "http://www.w3.org/ns/prov#"
+      },
+      "@graph": [
+        {
+          "@id": "urn:org.typedstandards.notebook:envelope:003970cb04438549421e7bd79cf4725a6c5b436db57ad1c0799c30fc4a8c73c2",
+          "@type": "prov:Entity"
+        },
+        {
+          "@id": "urn:org.typedstandards.notebook:record:claim-low-week-v2",
+          "@type": "prov:Entity",
+          "prov:wasRevisionOf": {
+            "@id": "urn:org.typedstandards.notebook:envelope:003970cb04438549421e7bd79cf4725a6c5b436db57ad1c0799c30fc4a8c73c2"
+          }
+        }
+      ]
+    },
+    "extensions": {
+      "org.typedstandards.notebook": {
+        "role": "claim",
+        "restates": "003970cb04438549421e7bd79cf4725a6c5b436db57ad1c0799c30fc4a8c73c2"
+      }
+    },
+    "contentHash": {
+      "sha256": "d44ce57752c3a52476a8490dd6ed76519bcc3b56340b7a1922e34a28cd4aca13"
+    }
+  },
+  "envelopeHash": "a1e6b7bb3c4dbf7ad284da88f18a28a2ab88d865d90f3f3418fc476904bd850f",
+  "signature": {
+    "signature": "ORTj0MqDdzOsprTsZ2Jc5SV/gSZm7VOojhvKGUd45DMDIueGoPgpZxeqPeg/XMRBt0fVMqqHR4iI/2LHs2lVDg==",
+    "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  }
+}

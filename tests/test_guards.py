@@ -26,8 +26,23 @@ def test_nothing_passes_or_changes_the_environment() -> None:
     assert env_overrides(ROOT) == []
 
 
+#: The variable's name in two pieces and in its words, so the offenders below that build it from
+#: string literals can be written without this file building it so.
+HEAD, TAIL = SEED_VARIABLE[:14], SEED_VARIABLE[14:]
+WORDS = SEED_VARIABLE.split("_")
+
 SEED_OFFENDERS = {
     "scripts/reads_seed.py": f"import os\nseed = os.environ.get('{SEED_VARIABLE}')\n",
+    # The name built from string literals: with +, with str.join, and in an f-string.
+    "scripts/plus_seed.py": f"import os\nseed = os.environ.get('{HEAD}' + '{TAIL}')\n",
+    "scripts/join_seed.py": f"import os\nseed = os.environ.get('_'.join({tuple(WORDS)!r}))\n",
+    "scripts/empty_join_seed.py": f"import os\nseed = os.environ.get(''.join(['{HEAD}', '{TAIL}']))\n",
+    "scripts/fstring_seed.py": f"import os\nseed = os.environ.get(f\"{{'{HEAD}'}}{TAIL}\")\n",
+    "tests/test_plus_seed.py": f"import os\nprint(os.environ['{HEAD}' + '{TAIL}'])\n",
+    # guards.py may build the name once, as SEED_VARIABLE; any other construction there is flagged.
+    "tests/guards.py": (
+        f"SEED_VARIABLE = '_'.join({tuple(WORDS)!r})\nOTHER = '{HEAD}' + '{TAIL}'\n"
+    ),
     "scripts/comment_seed.py": f"# the CLI reads {SEED_VARIABLE}\n",
     "tests/test_prints_seed.py": f"import os\nprint(os.environ['{SEED_VARIABLE}'])\n",
     "tests/test_sets_seed.py": f"def test_x(monkeypatch):\n    monkeypatch.setenv('{SEED_VARIABLE}', 'x')\n",
@@ -78,3 +93,14 @@ def test_the_fixture_may_set_and_unset_a_throwaway_seed(tmp_path: Path) -> None:
         },
     )
     assert seed_references(tmp_path) == []
+
+
+def test_the_guard_may_build_the_name_once_as_seed_variable(tmp_path: Path) -> None:
+    plant(tmp_path, {"tests/guards.py": f"SEED_VARIABLE = '_'.join({tuple(WORDS)!r})\n"})
+    assert seed_references(tmp_path) == []
+
+
+def test_a_name_built_with_plus_in_the_fixture_is_flagged(tmp_path: Path) -> None:
+    """conftest's exemption covers the plain string only, as setenv's or delenv's first argument."""
+    plant(tmp_path, {"tests/conftest.py": f"def use(monkeypatch):\n    monkeypatch.setenv('{HEAD}' + '{TAIL}', 'x')\n"})
+    assert [line for line in seed_references(tmp_path) if line.startswith("tests/conftest.py")]

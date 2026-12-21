@@ -21,8 +21,40 @@
     "algorithm": "Ed25519ph",
     "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
   },
+  "lifecycleAttestations": [
+    {
+      "node": {
+        "metadata": {
+          "schemaVersion": "0.1.0",
+          "packageId": "8da729d8-e848-43a2-a2b2-dea2f73c559d",
+          "createdAt": "2026-12-21T01:21:16.290Z",
+          "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+        },
+        "type": "attestation/withdraws/v1",
+        "signer": {
+          "bindingTier": "pseudonymous",
+          "displayName": "typedstandards-notebook-example",
+          "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+        },
+        "targetNodeId": "f6df49cc64b92f13f5a54cbc15a0cb395c176f03d4c95c545592e0258331f372",
+        "contentCanonicalization": "https://typedstandards.org/canonicalization/legacy-json/v1",
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by dashboard-v2, whose queries record the notebook's run over the snapshot, which wrote it.",
+        "effectiveAt": "2026-12-21T01:21:16.290Z",
+        "contentHash": {
+          "sha256": "16a22a47664da7924939cd395a17bc9a2c7954d5788b50cb7924cf99ebdfab0a"
+        }
+      },
+      "nodeId": "29b8900671de141ea33eb3f35043addf2b0fc1b3dfd8a478d337bec67541ee89",
+      "signature": {
+        "signature": "7H9zh2G89jEXMMkGbTZu5VhQlTxq+gmLHX4fc6bVHgQDjUvmxJwuo9wdAdvL7Kk1CTBViJ8fEtYHOWt07jXZBA==",
+        "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+        "algorithm": "Ed25519ph",
+        "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+      }
+    }
+  ],
   "trustRegistryUrl": "https://notebook.typedstandards.org/.well-known/typed-publisher.json",
-  "subjectTitle": "The dashboard source: a Vega-Lite spec of the weekly series",
+  "subjectTitle": "The dashboard source: a Vega-Lite spec of the weekly series (first signing, withdrawn)",
   "subjectSummary": null,
   "trustRegistry": {
     "$comment": "This example's own statement about the signing key of the records it serves, served at https://notebook.typedstandards.org/.well-known/typed-publisher.json. The key is a pseudonymous did:key; this statement does not say who holds it. This registry is not a Typed Standards record, and not an endorsement by the Typed Standards specification or by typedstandards.org, although this host is a subdomain of it. activatedAt is the earliest createdAt among the records this host serves, as the signer states it.",

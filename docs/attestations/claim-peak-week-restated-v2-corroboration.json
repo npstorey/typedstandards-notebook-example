@@ -1,0 +1,30 @@
+{
+  "node": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "d98d1bfb-e5fd-49de-a99a-3b41d6ba5118",
+      "createdAt": "2026-12-21T01:21:36.862Z",
+      "signingKeyId": "did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT"
+    },
+    "type": "attestation/corroborates/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example corroborator",
+      "identifier": "did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT"
+    },
+    "targetNodeId": "f48673c769ca4ee2e26620810f5cf5f3737ea99322a49d18c18b232c8e488f12",
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/legacy-json/v1",
+    "scope": "The restated peak week and its count: the week from Monday 2025-01-06, 31,282 complaints.",
+    "reasoning": "Recomputed from the snapshot analysis/data/noise-daily-2025.json with the notebook's weekly_totals at commit b3140a5ec3929915d930ceafcd9e3e51ca046e49: the largest of the 51 Monday-week sums.",
+    "contentHash": {
+      "sha256": "8722529e97e3830568ab6b0fa3e0d7de51e6df677f9d40632729f15caa905ba5"
+    }
+  },
+  "nodeId": "473e826d37a9ec9d1c8a7225ce5160251f118824871b89123e934985cf356833",
+  "signature": {
+    "signature": "m5aKQvWk9y/o8HfDn7Y/amzJ121Bwap/qj/DE5rtJm/x6vyyQjLEpD8rLi50lxQNg4OdeKwZRWoCnaOKQMUpAw==",
+    "publicKey": "MCowBQYDK2VwAyEAm+bo/6rLN84h5mAkKaJnH2u1zls9pYP2LfWjk2mXeSA=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT"
+  }
+}
