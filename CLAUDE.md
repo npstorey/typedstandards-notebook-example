@@ -4,7 +4,7 @@
 with [`typedstandards`](https://pypi.org/project/typedstandards/) (the Python wrapper over
 `@typedstandards/cli`), served from GitHub Pages through the Typed Standards host template
 (`@typedstandards/host-core`). The repository began as a copy of the host template; the README
-says what it adds and what is still to come. The notebook is its own: `analysis/noise_weekly.py`,
+says what it adds. The notebook is its own: `analysis/noise_weekly.py`,
 a Marimo notebook over one pinned snapshot of public open data. It is served at `notebook.typedstandards.org`
 (`docs/CNAME`, `host.json` `origin`).
 

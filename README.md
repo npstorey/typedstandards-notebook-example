@@ -362,17 +362,28 @@ As `docs/records.json` lists them, each signed by `did:key:z6Mks6RvkXUVzpv8LcEym
 
 | Record | Role | What it is | Status | Bundle | Envelope hash |
 |---|---|---|---|---|---|
-| `notebook` | `analysis` | The Marimo notebook | active | [`bundles/notebook.bundle.json`](https://notebook.typedstandards.org/bundles/notebook.bundle.json) | `ccb94bf776f52cf89842a66792d6895b110ce24b6cebf50cde98517011c40182` |
-| `dashboard` | `dashboard-source` | The Vega-Lite spec | active | [`bundles/dashboard.bundle.json`](https://notebook.typedstandards.org/bundles/dashboard.bundle.json) | `f6df49cc64b92f13f5a54cbc15a0cb395c176f03d4c95c545592e0258331f372` |
-| `chart` | `graph-file` | The weekly chart | active | [`bundles/chart.bundle.json`](https://notebook.typedstandards.org/bundles/chart.bundle.json) | `9509b7e8df8a76bf579f27760d954398bbf6092589bf7a1fdad70d0ff3ad0a81` |
-| `snapshot` | `retrieval` | The portal's daily counts, as pinned | active | [`bundles/snapshot.bundle.json`](https://notebook.typedstandards.org/bundles/snapshot.bundle.json) | `71236bc650f6f87123e28175f16e8df8d6167c7044029cc7982c19b87620b9a0` |
+| `notebook` | `analysis` | The Marimo notebook | withdrawn (reason below) | [`bundles/notebook.bundle.json`](https://notebook.typedstandards.org/bundles/notebook.bundle.json) | `ccb94bf776f52cf89842a66792d6895b110ce24b6cebf50cde98517011c40182` |
+| `dashboard` | `dashboard-source` | The Vega-Lite spec | withdrawn (reason below) | [`bundles/dashboard.bundle.json`](https://notebook.typedstandards.org/bundles/dashboard.bundle.json) | `f6df49cc64b92f13f5a54cbc15a0cb395c176f03d4c95c545592e0258331f372` |
+| `chart` | `graph-file` | The weekly chart | withdrawn (reason below) | [`bundles/chart.bundle.json`](https://notebook.typedstandards.org/bundles/chart.bundle.json) | `9509b7e8df8a76bf579f27760d954398bbf6092589bf7a1fdad70d0ff3ad0a81` |
+| `snapshot` | `retrieval` | The portal's daily counts, as pinned | withdrawn (reason below) | [`bundles/snapshot.bundle.json`](https://notebook.typedstandards.org/bundles/snapshot.bundle.json) | `71236bc650f6f87123e28175f16e8df8d6167c7044029cc7982c19b87620b9a0` |
 | `claim-peak-week` | `claim` | The peak week, Sunday weeks | withdrawn (reason below) | [`bundles/claim-peak-week.bundle.json`](https://notebook.typedstandards.org/bundles/claim-peak-week.bundle.json) | `2e7642155ab85fa012236aac3d749bcc0af79fe65e6406fd504b6fbc1558fb5e` |
-| `claim-peak-week-restated` | `claim` | The peak week, restated | active | [`bundles/claim-peak-week-restated.bundle.json`](https://notebook.typedstandards.org/bundles/claim-peak-week-restated.bundle.json) | `20ddce7088e2ea4748c2fa4cf5623c1fbd602cfec2f7eb1e78f9b9be58b7f5e7` |
-| `claim-low-week` | `claim` | The low week | active | [`bundles/claim-low-week.bundle.json`](https://notebook.typedstandards.org/bundles/claim-low-week.bundle.json) | `003970cb04438549421e7bd79cf4725a6c5b436db57ad1c0799c30fc4a8c73c2` |
-| `claim-total` | `claim` | The total | active | [`bundles/claim-total.bundle.json`](https://notebook.typedstandards.org/bundles/claim-total.bundle.json) | `76e97c6429770baf9f96df0fda14288aa5f47dd9240ad4a2dff6ed0ff70d89ad` |
+| `claim-peak-week-restated` | `claim` | The peak week, restated | withdrawn (reason below) | [`bundles/claim-peak-week-restated.bundle.json`](https://notebook.typedstandards.org/bundles/claim-peak-week-restated.bundle.json) | `20ddce7088e2ea4748c2fa4cf5623c1fbd602cfec2f7eb1e78f9b9be58b7f5e7` |
+| `claim-low-week` | `claim` | The low week | withdrawn (reason below) | [`bundles/claim-low-week.bundle.json`](https://notebook.typedstandards.org/bundles/claim-low-week.bundle.json) | `003970cb04438549421e7bd79cf4725a6c5b436db57ad1c0799c30fc4a8c73c2` |
+| `claim-total` | `claim` | The total | withdrawn (reason below) | [`bundles/claim-total.bundle.json`](https://notebook.typedstandards.org/bundles/claim-total.bundle.json) | `76e97c6429770baf9f96df0fda14288aa5f47dd9240ad4a2dff6ed0ff70d89ad` |
+| `notebook-v2` | `analysis` | The Marimo notebook (replacement) | active | [`bundles/notebook-v2.bundle.json`](https://notebook.typedstandards.org/bundles/notebook-v2.bundle.json) | `34a2e02d91f0a72a5c57016e04e0d48bb25b637b22494234610c4aba2f6accf8` |
+| `dashboard-v2` | `dashboard-source` | The Vega-Lite spec (replacement) | active | [`bundles/dashboard-v2.bundle.json`](https://notebook.typedstandards.org/bundles/dashboard-v2.bundle.json) | `86add54e10dd461ce86b854b13ba0cb270d3fdb9ca829ea33c9ac5272974d347` |
+| `chart-v2` | `graph-file` | The weekly chart (replacement) | active | [`bundles/chart-v2.bundle.json`](https://notebook.typedstandards.org/bundles/chart-v2.bundle.json) | `266a3aabcfcdcba4c1b47cba12f5a0990a16c3f8be336e70bd3fb3bebf2713b9` |
+| `snapshot-v2` | `retrieval` | The portal's daily counts, as pinned (replacement) | active | [`bundles/snapshot-v2.bundle.json`](https://notebook.typedstandards.org/bundles/snapshot-v2.bundle.json) | `da625432f0730e3a86c10dc2d5049d8f37b6929ae034eb00bff4ccfd1074ce2c` |
+| `claim-peak-week-restated-v2` | `claim` | The peak week, restated (replacement) | active | [`bundles/claim-peak-week-restated-v2.bundle.json`](https://notebook.typedstandards.org/bundles/claim-peak-week-restated-v2.bundle.json) | `f48673c769ca4ee2e26620810f5cf5f3737ea99322a49d18c18b232c8e488f12` |
+| `claim-low-week-v2` | `claim` | The low week (replacement) | active | [`bundles/claim-low-week-v2.bundle.json`](https://notebook.typedstandards.org/bundles/claim-low-week-v2.bundle.json) | `a1e6b7bb3c4dbf7ad284da88f18a28a2ab88d865d90f3f3418fc476904bd850f` |
+| `claim-total-v2` | `claim` | The total (replacement) | active | [`bundles/claim-total-v2.bundle.json`](https://notebook.typedstandards.org/bundles/claim-total-v2.bundle.json) | `33391191a5f2d50501c3492239a63b939d9625245f355336a9f25db9d390646e` |
 
-`claim-peak-week` is withdrawn under the publisher's key (`records/claim-peak-week.withdrawal.json`,
-carried in its bundle's `lifecycleAttestations`), with this reason:
+Each withdrawn record is withdrawn under the publisher's key (`records/<name>.withdrawal.json`,
+carried in its bundle's `lifecycleAttestations`). The seven records of the first signing that
+`-v2` records replace are withdrawn as nonconformant to their profile; each reason, in full in
+`signing-plan.json` and in its withdrawal, says which fields the record was signed with and names
+its replacement ([why seven records are signed twice](#why-seven-records-are-signed-twice)).
+`claim-peak-week` is withdrawn on purpose, with this reason:
 
 > Withdrawn on purpose, to show the lifecycle: this claim counts weeks Sunday to Saturday, while the notebook sums Monday weeks, so its peak week (from Sunday 2025-11-30, 24,276 complaints) is not the notebook's. Restated by claim-peak-week-restated: the week from Monday 2025-01-06, 31,282 complaints.
 
@@ -384,7 +395,11 @@ The host's declaration, `records/host-declaration.signed.json` (envelope hash
 
 | Target | nodeId | Signer | Files |
 |---|---|---|---|
-| `claim-peak-week-restated` | `755c53f387495ebefe4dee4887873b0ebc3bc0a9ea6d9b44da05171028273dfc` | `did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT` (the corroborator's key, not the publisher's) | `docs/attestations/claim-peak-week-restated-corroboration.json`, `docs/attestations/claim-peak-week-restated-corroboration.attest-stderr.txt` |
+| `claim-peak-week-restated` (withdrawn) | `755c53f387495ebefe4dee4887873b0ebc3bc0a9ea6d9b44da05171028273dfc` | `did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT` (the corroborator's key, not the publisher's) | `docs/attestations/claim-peak-week-restated-corroboration.json`, `docs/attestations/claim-peak-week-restated-corroboration.attest-stderr.txt` |
+| `claim-peak-week-restated-v2` | `473e826d37a9ec9d1c8a7225ce5160251f118824871b89123e934985cf356833` | `did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT` (the corroborator's key) | `docs/attestations/claim-peak-week-restated-v2-corroboration.json`, `docs/attestations/claim-peak-week-restated-v2-corroboration.attest-stderr.txt` |
+
+The first corroboration attests a record that is now withdrawn, and it stays served as it was. The
+corroborator re-attested the replacement with the same scope and reasoning.
 
 The corroboration is signed with `attest` under the corroborator's key. `attest` checks the node
 offline before it prints it (`checkAttestationNode`), and the signing script keeps what it
@@ -480,33 +495,42 @@ source serves later.
 
 Under `https://notebook.typedstandards.org`, once Pages serves `docs/`:
 
-| Record | Bundle | Verifier |
-|---|---|---|
-| `notebook` | https://notebook.typedstandards.org/bundles/notebook.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook.bundle.json) |
-| `dashboard` | https://notebook.typedstandards.org/bundles/dashboard.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fdashboard.bundle.json) |
-| `chart` | https://notebook.typedstandards.org/bundles/chart.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fchart.bundle.json) |
-| `snapshot` | https://notebook.typedstandards.org/bundles/snapshot.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fsnapshot.bundle.json) |
-| `claim-peak-week` | https://notebook.typedstandards.org/bundles/claim-peak-week.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week.bundle.json) |
-| `claim-peak-week-restated` | https://notebook.typedstandards.org/bundles/claim-peak-week-restated.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week-restated.bundle.json) |
-| `claim-low-week` | https://notebook.typedstandards.org/bundles/claim-low-week.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-low-week.bundle.json) |
-| `claim-total` | https://notebook.typedstandards.org/bundles/claim-total.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-total.bundle.json) |
+| Record | Status | Bundle | Verifier |
+|---|---|---|---|
+| `notebook` | withdrawn | https://notebook.typedstandards.org/bundles/notebook.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook.bundle.json) |
+| `dashboard` | withdrawn | https://notebook.typedstandards.org/bundles/dashboard.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fdashboard.bundle.json) |
+| `chart` | withdrawn | https://notebook.typedstandards.org/bundles/chart.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fchart.bundle.json) |
+| `snapshot` | withdrawn | https://notebook.typedstandards.org/bundles/snapshot.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fsnapshot.bundle.json) |
+| `claim-peak-week` | withdrawn | https://notebook.typedstandards.org/bundles/claim-peak-week.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week.bundle.json) |
+| `claim-peak-week-restated` | withdrawn | https://notebook.typedstandards.org/bundles/claim-peak-week-restated.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week-restated.bundle.json) |
+| `claim-low-week` | withdrawn | https://notebook.typedstandards.org/bundles/claim-low-week.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-low-week.bundle.json) |
+| `claim-total` | withdrawn | https://notebook.typedstandards.org/bundles/claim-total.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-total.bundle.json) |
+| `notebook-v2` | active | https://notebook.typedstandards.org/bundles/notebook-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook-v2.bundle.json) |
+| `dashboard-v2` | active | https://notebook.typedstandards.org/bundles/dashboard-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fdashboard-v2.bundle.json) |
+| `chart-v2` | active | https://notebook.typedstandards.org/bundles/chart-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fchart-v2.bundle.json) |
+| `snapshot-v2` | active | https://notebook.typedstandards.org/bundles/snapshot-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fsnapshot-v2.bundle.json) |
+| `claim-peak-week-restated-v2` | active | https://notebook.typedstandards.org/bundles/claim-peak-week-restated-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-peak-week-restated-v2.bundle.json) |
+| `claim-low-week-v2` | active | https://notebook.typedstandards.org/bundles/claim-low-week-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-low-week-v2.bundle.json) |
+| `claim-total-v2` | active | https://notebook.typedstandards.org/bundles/claim-total-v2.bundle.json | [verify](https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fclaim-total-v2.bundle.json) |
 
 The index is `https://notebook.typedstandards.org/records.json`, the key registry `https://notebook.typedstandards.org/.well-known/typed-publisher.json`, the
-declaration `https://notebook.typedstandards.org/.well-known/typed-host.json`, and the corroboration
-`https://notebook.typedstandards.org/attestations/claim-peak-week-restated-corroboration.json`.
+declaration `https://notebook.typedstandards.org/.well-known/typed-host.json`, and the corroborations
+`https://notebook.typedstandards.org/attestations/claim-peak-week-restated-v2-corroboration.json` and
+`https://notebook.typedstandards.org/attestations/claim-peak-week-restated-corroboration.json` (of the
+withdrawn first signing).
 
 `npx typedstandards-host links` prints each record's URL, verifier link and badge, as HTML and as
 Markdown. The notebook's badge, at the top of this README:
 
 ```md
-[![Verify this record with Typed Standards](https://typedstandards.org/badge/typed-standards-verify.svg)](<https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook.bundle.json>)
+[![Verify this record with Typed Standards](https://typedstandards.org/badge/typed-standards-verify.svg)](<https://typedstandards.org/verify?url=https%3A%2F%2Fnotebook.typedstandards.org%2Fbundles%2Fnotebook-v2.bundle.json>)
 ```
 
 The browser verifier fetches a bundle from another origin, so each URL must answer with
 `Access-Control-Allow-Origin`. GitHub Pages sends `*`; check it once the site is live:
 
 ```sh
-curl -sI -H 'Origin: https://typedstandards.org' "https://notebook.typedstandards.org/bundles/notebook.bundle.json" | grep -i '^access-control-allow-origin'
+curl -sI -H 'Origin: https://typedstandards.org' "https://notebook.typedstandards.org/bundles/notebook-v2.bundle.json" | grep -i '^access-control-allow-origin'
 ```
 
 ## What the records prove
