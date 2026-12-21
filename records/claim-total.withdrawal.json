@@ -1,0 +1,30 @@
+{
+  "node": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "4a77d42a-f0c4-498e-8ef9-7ea00600f42b",
+      "createdAt": "2026-12-21T01:21:17.013Z",
+      "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "type": "attestation/withdraws/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example",
+      "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "targetNodeId": "76e97c6429770baf9f96df0fda14288aa5f47dd9240ad4a2dff6ed0ff70d89ad",
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/legacy-json/v1",
+    "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by claim-total-v2, whose queries record the notebook's call over the snapshot whose result it states.",
+    "effectiveAt": "2026-12-21T01:21:17.013Z",
+    "contentHash": {
+      "sha256": "1e7d5a70ebe2b64eba1466634ba110262561cd0760bc413b0ccc77914394ca7e"
+    }
+  },
+  "nodeId": "d8f930edc8ada6679a1f0a63f2a136d592d6139059d769b9a9aa9963810ef2cf",
+  "signature": {
+    "signature": "QfGeQGxtTTFT32LuTqKzKRwtgebXVpW6ckEyOm9FRtMKkjdtEW4siWETkrjR4wE3KtAEMNZU5r6iLy35nnaWAw==",
+    "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  }
+}

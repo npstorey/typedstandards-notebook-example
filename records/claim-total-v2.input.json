@@ -1,0 +1,64 @@
+{
+  "type": "content/analysis/v1",
+  "producerProfile": "scripted-recomputation/notebook-example",
+  "captureMethod": "script-run",
+  "prompt": "Sign the claim claims/total.md. It restates claim-total, which was signed without the queries entry and trace the scripted-recomputation profile requires.",
+  "promptVisibility": "full_text",
+  "queries": [
+    {
+      "tool": "analysis/noise_weekly.py",
+      "operationType": "call",
+      "arguments": {
+        "call": "findings(weekly_totals(load_daily(path)))[\"total\"]",
+        "path": "analysis/data/noise-daily-2025.json",
+        "inputs": [
+          {
+            "path": "analysis/noise_weekly.py",
+            "sha256": "3776e343bb68b22eb5ae812fb3f95106798319308ddafa2848c9e7ca514e3dcb"
+          },
+          {
+            "path": "analysis/data/noise-daily-2025.json",
+            "sha256": "61a434a1e5a0e2a957ae4c88c29f0aa757a3f9cc1322d8cd341421a94d28c300"
+          }
+        ]
+      }
+    }
+  ],
+  "dataSources": [],
+  "cost": {
+    "model": "none"
+  },
+  "skillMetadata": {},
+  "trace": {
+    "resourceSpans": []
+  },
+  "signer": {
+    "bindingTier": "pseudonymous",
+    "displayName": "typedstandards-notebook-example"
+  },
+  "summary": "The total of noise complaints across the 51 Monday weeks of 2025: 803,385.",
+  "provenance": {
+    "@context": {
+      "prov": "http://www.w3.org/ns/prov#"
+    },
+    "@graph": [
+      {
+        "@id": "urn:org.typedstandards.notebook:envelope:76e97c6429770baf9f96df0fda14288aa5f47dd9240ad4a2dff6ed0ff70d89ad",
+        "@type": "prov:Entity"
+      },
+      {
+        "@id": "urn:org.typedstandards.notebook:record:claim-total-v2",
+        "@type": "prov:Entity",
+        "prov:wasRevisionOf": {
+          "@id": "urn:org.typedstandards.notebook:envelope:76e97c6429770baf9f96df0fda14288aa5f47dd9240ad4a2dff6ed0ff70d89ad"
+        }
+      }
+    ]
+  },
+  "extensions": {
+    "org.typedstandards.notebook": {
+      "role": "claim",
+      "restates": "76e97c6429770baf9f96df0fda14288aa5f47dd9240ad4a2dff6ed0ff70d89ad"
+    }
+  }
+}

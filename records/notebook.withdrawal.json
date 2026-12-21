@@ -1,0 +1,30 @@
+{
+  "node": {
+    "metadata": {
+      "schemaVersion": "0.1.0",
+      "packageId": "c7083cf1-51b2-4266-ad50-8d53917b5a9c",
+      "createdAt": "2026-12-21T01:21:16.155Z",
+      "signingKeyId": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "type": "attestation/withdraws/v1",
+    "signer": {
+      "bindingTier": "pseudonymous",
+      "displayName": "typedstandards-notebook-example",
+      "identifier": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+    },
+    "targetNodeId": "ccb94bf776f52cf89842a66792d6895b110ce24b6cebf50cde98517011c40182",
+    "contentCanonicalization": "https://typedstandards.org/canonicalization/legacy-json/v1",
+    "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by notebook-v2, whose queries record the file read from this repository at the analysis commit.",
+    "effectiveAt": "2026-12-21T01:21:16.155Z",
+    "contentHash": {
+      "sha256": "abdb4c0e40785ca789c18b8d92f6004a85d6c5854b1af8080031d7f206cc370b"
+    }
+  },
+  "nodeId": "380bbba396041bca4fa62fcc997171d85dd61a83b6cc22e337966d6fc4c6203b",
+  "signature": {
+    "signature": "93gmEny9idX7uuyRiun5QhYyr25roylFgBm0FCRHCoTtjO+UDAgVQNv6AG/wLplMaMsR4NsqJrQrj1ajEffMAg==",
+    "publicKey": "MCowBQYDK2VwAyEAu9HoIE3XszYzDEnSEqa7TXcQg+YGN5rbxfPfO7x5oA8=",
+    "algorithm": "Ed25519ph",
+    "kid": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr"
+  }
+}

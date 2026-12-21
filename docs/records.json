@@ -11,7 +11,11 @@
       "createdAt": "2026-12-19T23:35:13.563Z",
       "type": "content/analysis/v1",
       "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
-      "status": "active",
+      "status": "withdrawn",
+      "withdrawn": {
+        "at": "2026-12-21T01:21:16.155Z",
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by notebook-v2, whose queries record the file read from this repository at the analysis commit."
+      },
       "extensions": {
         "role": "analysis"
       }
@@ -23,7 +27,11 @@
       "createdAt": "2026-12-19T23:35:13.661Z",
       "type": "content/analysis/v1",
       "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
-      "status": "active",
+      "status": "withdrawn",
+      "withdrawn": {
+        "at": "2026-12-21T01:21:16.290Z",
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by dashboard-v2, whose queries record the notebook's run over the snapshot, which wrote it."
+      },
       "extensions": {
         "role": "dashboard-source"
       }
@@ -35,7 +43,11 @@
       "createdAt": "2026-12-19T23:35:13.766Z",
       "type": "content/analysis/v1",
       "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
-      "status": "active",
+      "status": "withdrawn",
+      "withdrawn": {
+        "at": "2026-12-21T01:21:16.419Z",
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by chart-v2, whose queries record the notebook's run over the snapshot, which wrote it."
+      },
       "extensions": {
         "role": "graph-file"
       }
@@ -47,7 +59,11 @@
       "createdAt": "2026-12-19T23:35:13.877Z",
       "type": "content/analysis/v1",
       "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
-      "status": "active",
+      "status": "withdrawn",
+      "withdrawn": {
+        "at": "2026-12-21T01:21:16.567Z",
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with its retrieval pin in queries and trace {}. Its file is unchanged. Restated by snapshot-v2, whose queries record its retrieval pin."
+      },
       "extensions": {
         "role": "retrieval"
       }
@@ -75,7 +91,11 @@
       "createdAt": "2026-12-19T23:35:14.478Z",
       "type": "content/analysis/v1",
       "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
-      "status": "active",
+      "status": "withdrawn",
+      "withdrawn": {
+        "at": "2026-12-21T01:21:16.715Z",
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by claim-peak-week-restated-v2, whose queries record the notebook's call over the snapshot whose result it states."
+      },
       "extensions": {
         "role": "claim",
         "restates": "claim-peak-week",
@@ -95,7 +115,11 @@
       "createdAt": "2026-12-19T23:35:14.106Z",
       "type": "content/analysis/v1",
       "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
-      "status": "active",
+      "status": "withdrawn",
+      "withdrawn": {
+        "at": "2026-12-21T01:21:16.864Z",
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by claim-low-week-v2, whose queries record the notebook's call over the snapshot whose result it states."
+      },
       "extensions": {
         "role": "claim"
       }
@@ -107,9 +131,111 @@
       "createdAt": "2026-12-19T23:35:14.220Z",
       "type": "content/analysis/v1",
       "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
-      "status": "active",
+      "status": "withdrawn",
+      "withdrawn": {
+        "at": "2026-12-21T01:21:17.013Z",
+        "reason": "Withdrawn as nonconformant to its profile: this record is signed under scripted-recomputation, and spec §8.7.5 item 7 requires at least one queries entry, recording the step that produced or obtained the content, and trace {\"resourceSpans\": []} when no trace was captured; it was signed with queries [] and trace {}. Its file is unchanged. Restated by claim-total-v2, whose queries record the notebook's call over the snapshot whose result it states."
+      },
       "extensions": {
         "role": "claim"
+      }
+    },
+    {
+      "name": "notebook-v2",
+      "bundle": "bundles/notebook-v2.bundle.json",
+      "packageHash": "34a2e02d91f0a72a5c57016e04e0d48bb25b637b22494234610c4aba2f6accf8",
+      "createdAt": "2026-12-21T01:21:17.166Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "active",
+      "extensions": {
+        "role": "analysis",
+        "restates": "notebook"
+      }
+    },
+    {
+      "name": "dashboard-v2",
+      "bundle": "bundles/dashboard-v2.bundle.json",
+      "packageHash": "86add54e10dd461ce86b854b13ba0cb270d3fdb9ca829ea33c9ac5272974d347",
+      "createdAt": "2026-12-21T01:21:17.326Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "active",
+      "extensions": {
+        "role": "dashboard-source",
+        "restates": "dashboard"
+      }
+    },
+    {
+      "name": "chart-v2",
+      "bundle": "bundles/chart-v2.bundle.json",
+      "packageHash": "266a3aabcfcdcba4c1b47cba12f5a0990a16c3f8be336e70bd3fb3bebf2713b9",
+      "createdAt": "2026-12-21T01:21:17.473Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "active",
+      "extensions": {
+        "role": "graph-file",
+        "restates": "chart"
+      }
+    },
+    {
+      "name": "snapshot-v2",
+      "bundle": "bundles/snapshot-v2.bundle.json",
+      "packageHash": "da625432f0730e3a86c10dc2d5049d8f37b6929ae034eb00bff4ccfd1074ce2c",
+      "createdAt": "2026-12-21T01:21:17.622Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "active",
+      "extensions": {
+        "role": "retrieval",
+        "restates": "snapshot"
+      }
+    },
+    {
+      "name": "claim-peak-week-restated-v2",
+      "bundle": "bundles/claim-peak-week-restated-v2.bundle.json",
+      "packageHash": "f48673c769ca4ee2e26620810f5cf5f3737ea99322a49d18c18b232c8e488f12",
+      "createdAt": "2026-12-21T01:21:17.768Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "active",
+      "extensions": {
+        "role": "claim",
+        "restates": "claim-peak-week-restated",
+        "corroborations": [
+          {
+            "nodeId": "473e826d37a9ec9d1c8a7225ce5160251f118824871b89123e934985cf356833",
+            "signer": "did:key:z6MkpwqTSjFrBvZUvFvWbPnMshnv4roqMSp6umQG6GMQ7ZGT",
+            "attestation": "attestations/claim-peak-week-restated-v2-corroboration.json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "claim-low-week-v2",
+      "bundle": "bundles/claim-low-week-v2.bundle.json",
+      "packageHash": "a1e6b7bb3c4dbf7ad284da88f18a28a2ab88d865d90f3f3418fc476904bd850f",
+      "createdAt": "2026-12-21T01:21:17.924Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "active",
+      "extensions": {
+        "role": "claim",
+        "restates": "claim-low-week"
+      }
+    },
+    {
+      "name": "claim-total-v2",
+      "bundle": "bundles/claim-total-v2.bundle.json",
+      "packageHash": "33391191a5f2d50501c3492239a63b939d9625245f355336a9f25db9d390646e",
+      "createdAt": "2026-12-21T01:21:18.088Z",
+      "type": "content/analysis/v1",
+      "signer": "did:key:z6Mks6RvkXUVzpv8LcEymZS8Mxe63dQzMQhZwbCAVLmVwnrr",
+      "status": "active",
+      "extensions": {
+        "role": "claim",
+        "restates": "claim-total"
       }
     }
   ]
