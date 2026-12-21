@@ -16,7 +16,8 @@ key, and the host's declaration. Eight records are withdrawn, each with its reas
 purpose, to show the lifecycle, and the seven other records of the first signing because they were
 signed nonconformant to their profile; each is restated by a record that names it
 ([why seven records are signed twice](#why-seven-records-are-signed-twice)). Pages serves `docs/`
-at the custom domain. The query's second pin, a day after the first, is recorded under
+at the custom domain. The query's second pin, a day after the first, and a current-week query
+pinned before and after a portal load, whose digest moved, are recorded under
 [rerunning a pin](#rerunning-a-pin-against-a-moved-source).
 
 ## The analysis
@@ -467,7 +468,7 @@ record signed, from the pin of 2026-12-19 at 20:51:26.495Z. The portal's `rowsUp
 from `1797647653` (2026-12-19T02:34:13Z) to `1797733981` (2026-12-20T02:33:01Z): the dataset was
 reloaded between the two pins, and the 2025 rows this query reads came back byte for byte the same.
 
-**A query whose window ends this week: also the same digest, twice.** The same `$select`, `$where`
+**A query whose window ends this week: the same digest twice, then a moved one.** The same `$select`, `$where`
 type filter, `$group` and `$order`, with `created_date` from 2026-12-14T00:00:00 to
 2026-12-20T23:59:59:
 
@@ -479,11 +480,21 @@ https://data.cityofnewyork.us/resource/erm2-nwe9.json?$select=date_trunc_ymd(cre
 |---|---|---|---|---|
 | 2026-12-20T16:53:07.872Z | 200 | 330 | `46bee5392bb80e13781eabaff1dada9a2f2273de01d024d0acfbbc33dca05218` | `1797733981` |
 | 2026-12-20T17:09:14.821Z | 200 | 330 | `46bee5392bb80e13781eabaff1dada9a2f2273de01d024d0acfbbc33dca05218` | `1797733981` |
+| 2026-12-21T03:01:37.907Z | 200 | 385 | `1bb2d7665506df889ed5cdca8f1ad870efa23041d82b6eb01f75a1dede4d28f9` | `1797820339` |
 
-Both read six rows, 2026-12-14 to 2026-12-19; the last day counts 381 complaints, against 1,344
-to 1,700 on each of the five days before it. Both pins fall within one load of the dataset (the
-same `rowsUpdatedAt`), so they read the same bytes. These two pins are recorded here only: they
-are not committed as data, and no record signs them.
+The first two read six rows, 2026-12-14 to 2026-12-19; the last day counts 381 complaints, against 1,344
+to 1,700 on each of the five days before it. Those two pins fall within one load of the dataset (the
+same `rowsUpdatedAt`), so they read the same bytes.
+
+The third pin, one attempt after the next portal load, read a different digest. The portal's
+`rowsUpdatedAt` had moved from `1797733981` (2026-12-20T02:33:01Z) to `1797820339`
+(2026-12-21T02:32:19Z). It read seven rows, 2026-12-14 to 2026-12-20: 2026-12-19 now counts 2,116
+complaints where the first two pins read 381, and a row for 2026-12-20 counts 412. The rows for
+2026-12-14 to 2026-12-18 read 1,346, 1,344, 1,392, 1,496 and 1,700. The first two pins' bytes were
+not kept, so these five rows are compared with them only through the range above. The source
+changed under the same URL: one day's count grew, and a new day was added.
+
+These three pins are recorded here only: they are not committed as data, and no record signs them.
 
 **How to read a rerun.** A pin's digest belongs to one retrieval: what the source served at
 `fetchedAt`, under the portal load its `rowsUpdatedAt` names. A rerun that reads a different digest
